@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMeal Creative Prompt Studio</title>
+  <style>
+    :root{
+      --bg:#f4f6f8; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+      --soft:#f8fafc; --soft-2:#eef2f7; --primary:#0f172a; --primaryText:#ffffff;
+      --accent:#0f766e; --accent-soft:#ecfdf5; --accent-line:#a7f3d0; --output:#08111f;
+      --outputText:#f8fafc; --radius:22px; --shadow:0 10px 30px rgba(15,23,42,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+    .wrap{max-width:1540px;height:100vh;margin:0 auto;padding:24px 18px 32px;display:flex;flex-direction:column;gap:20px}
+    .hero,.section-card,.output-card{background:var(--card);border-radius:28px;box-shadow:var(--shadow)}
+    .hero{padding:28px 30px;flex:0 0 auto}
+    h1{margin:0;font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1.05}
+    h2{margin:0 0 12px;font-size:22px;letter-spacing:-.02em}
+    h3{margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
+    .sub{color:var(--muted);line-height:1.65;max-width:1100px;margin-top:10px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .tab-btn,.btn{
+      border:1px solid var(--line);background:#fff;color:var(--text);border-radius:16px;padding:11px 15px;
+      font:inherit;font-weight:700;cursor:pointer;transition:.18s ease
+    }
+    .tab-btn:hover,.btn:hover{transform:translateY(-1px)}
+    .tab-btn.active,.btn.primary{background:var(--primary);color:var(--primaryText);border-color:var(--primary)}
+    .btn.secondary{background:var(--soft-2)}
+    .btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn.small{padding:9px 12px;font-size:13px}
+    .panel{display:none;flex:1 1 auto;min-height:0}
+    .panel.active{display:block}
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);
+      gap:22px;
+      align-items:stretch;
+      height:100%;
+      min-height:0;
+    }
+    .left-scroll,.right-scroll{
+      min-height:0;
+      height:100%;
+      overflow-y:auto;
+      overflow-x:hidden;
+      padding-right:6px;
+      overscroll-behavior:contain;
+      scrollbar-gutter:stable;
+    }
+    .left-scroll::-webkit-scrollbar,.right-scroll::-webkit-scrollbar{width:10px}
+    .left-scroll::-webkit-scrollbar-thumb,.right-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+    .left-scroll::-webkit-scrollbar-track,.right-scroll::-webkit-scrollbar-track{background:transparent}
+    .stack{display:grid;gap:18px}
+    .section-card{padding:18px}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .section-head p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;
+      border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);color:#065f46;white-space:nowrap
+    }
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .full{grid-column:1/-1}
+    label{display:block;font-size:13px;font-weight:800;margin:0 0 8px;letter-spacing:.01em}
+    input,select,textarea{
+      width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 13px;font:inherit;color:var(--text);
+      background:#fff;outline:none
+    }
+    textarea{min-height:86px;resize:vertical;line-height:1.55}
+    input:focus,select:focus,textarea:focus{border-color:#94a3b8;box-shadow:0 0 0 4px rgba(148,163,184,.13)}
+    .soft{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px}
+    .toggle{display:flex;gap:10px;align-items:flex-start}
+    .toggle input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+    .muted{color:var(--muted);font-size:12.5px;line-height:1.5}
+    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .three-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    .output-card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+    .output{background:var(--output);color:var(--outputText);border-radius:18px;padding:16px;white-space:pre-wrap;line-height:1.7;font-size:14px;min-height:170px}
+    .output.tall{min-height:250px}
+    .copy-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .copy-row .meta{color:var(--muted);font-size:12px}
+    .pillbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .pill{border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+    .sticky-actions{position:sticky;top:0;z-index:2;background:var(--card)}
+    .status{font-size:12px;color:#065f46;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:5px 9px;display:inline-block}
+    .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media (max-width:1180px){
+      body{overflow:auto}
+      .wrap{height:auto;display:block}
+      .panel{display:none;min-height:auto}
+      .panel.active{display:block}
+      .layout{grid-template-columns:1fr;height:auto;min-height:unset}
+      .left-scroll,.right-scroll{overflow:visible;height:auto;max-height:none;padding-right:0}
+      .sticky-actions{position:static}
+    }
+    @media (max-width:780px){
+      .wrap{padding:14px}.hero,.section-card,.output-card{padding:16px}.form-grid,.mini-grid,.three-grid{grid-template-columns:1fr}
+      .copy-row{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="badge">SmartMeal Creative System</div>
+    <h1>SmartMeal Creative Prompt Studio</h1>
+    <div class="sub">
+      Organised for fast creative work. Build standard ad prompts, Midjourney prompts, app-first visuals, video start/end frames, captions, copy packs, and image manipulation concepts tied to SmartMeal product features and health-condition support.
+    </div>
+    <div class="pillbar">
+      <span class="pill">20 audience options</span>
+      <span class="pill">30 scene note options</span>
+      <span class="pill">Auto-suggest prompts + copy</span>
+      <span class="pill">Image manipulation mode</span>
+      <span class="pill">Independent scrolling columns</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="meal" type="button">Meal Ads</button>
+      <button class="tab-btn" data-tab="drink" type="button">Drink Ads</button>
+    </div>
+  </section>
+
+  <section id="meal" class="panel active"></section>
+  <section id="drink" class="panel"></section>
+</div>
+
+<script>
+const platformDurations = {
+  "TikTok":["7–15 seconds · viral content","18–31 seconds · entertainment","42–54 seconds · educational"],
+  "Instagram Reels":["11–17 seconds · quick entertainment","38–51 seconds · educational/tutorial"],
+  "Instagram Stories":["15–20 seconds · per segment"],
+  "YouTube Shorts":["28–33 seconds · entertainment","up to 57 seconds · educational"],
+  "YouTube Long-form":["2–10 minutes · vlog/casual","7–15 minutes · educational"],
+  "Facebook":["30–90 seconds · general engagement","1–3+ minutes · deeper storytelling"],
+  "LinkedIn":["40–46 seconds · short-form","3–4 minutes · industry insights"],
+  "Pinterest":["6–15 seconds · product inspiration"]
+};
+
+const adTypes = [
+  "Social Media Advertising","Video Advertising","Display Advertising","Outdoor Advertising",
+  "Native Advertising","Influencer Marketing","Audio Advertising","Print Advertising",
+  "Programmatic Advertising","Retargeting Display Ads"
+];
+
+const visualAngles = [
+  "Thumb-stopping product hero angle",
+  "App-first conversion angle",
+  "Lifestyle scroll-stopper angle",
+  "Before/after decision angle",
+  "Split-screen UI + food angle",
+  "Close-up sensory detail angle",
+  "Phone-in-hand demo angle",
+  "Premium editorial ad angle"
+];
+
+const hooks = [
+  "Eating for your health goals just got easier","What if your next meal actually matched your health needs",
+  "Stop guessing what to eat","Your condition-aware meal ideas are here","Healthy eating should feel personal",
+  "Smarter meals start with smarter recommendations","The app that helps you choose better meals faster",
+  "Personalized recipes, not generic meal lists","Your pantry might already have tonight’s answer",
+  "Meals and drinks tailored to your needs","Nutrition support without the overwhelm",
+  "Find meals that fit your body and your routine","Finally, healthy choices that feel realistic",
+  "The easier way to plan meals for your goals","Discover recipes built around your health journey",
+  "Less guesswork, better meal choices","Your next healthy meal could already be in your kitchen",
+  "Smart recommendations for real-life eating","Healthy meal discovery, made personal",
+  "Find recipes that fit your lifestyle and condition","Personalized eating can start today",
+  "Better food choices begin with the right guidance","Health-aware meal discovery in one app",
+  "Find a meal that fits more than your cravings","Eating well shouldn’t feel complicated",
+  "Personalized meals. Smarter tracking. Better choices.","From pantry to plate, made simpler",
+  "Food suggestions that actually reflect your needs","Healthy drinks and meals, tailored for you",
+  "Your daily recipe inspiration, made smarter","Choose food with more confidence",
+  "Support your goals with better meal ideas","The app that turns health goals into meal ideas",
+  "Make every meal choice a smarter one","Your next recipe can do more than taste good",
+  "Personalized recipe discovery for everyday life","Designed for your needs, not the average user",
+  "Healthy eating support that feels usable","Find meals aligned with how you want to eat",
+  "From allergies to preferences, it adapts to you","A better way to discover health-aware recipes",
+  "If food choices feel overwhelming, start here","SmartMeal helps narrow down what actually fits",
+  "Meals matched to your needs, not random trends","Eating better starts with better discovery",
+  "Turn your pantry into meal possibilities","A simpler path to personalized eating"
+];
+
+const audiences = [
+  "Busy professionals","Working parents","Health-conscious adults","Fitness-focused adults","People managing diabetes",
+  "People supporting heart health","People focused on weight loss","People focused on weight gain","Wellness beginners",
+  "College students","Young professionals","Corporate employees","Mothers and caregivers","Pregnant women",
+  "People with food allergies","Seniors seeking healthier meals","Home cooks with limited time","Pantry-first planners",
+  "People seeking anti-inflammatory eating","Regionally curious food explorers"
+];
+
+const healthConditions = [
+  "General nutrition","Diabetes support","Heart health support","Weight loss support",
+  "Weight gain support","Anti-inflammatory support","Kidney-friendly support",
+  "Gut health support","Pregnancy-friendly support","Immunity support",
+  "Bone health support","Brain health support","Iron and blood health support"
+];
+
+const productFeatures = [
+  "Personalized recommendations","Condition-aware discovery","Pantry-based meal ideas",
+  "Allergen-aware browsing","Calorie and nutrient tracking","Regional cuisine discovery",
+  "Healthy drinks discovery","Recipe detail and decision support","Search and filter flow",
+  "Daily smart suggestion"
+];
+
+const manipulationStyles = [
+  "Miniature human interaction","Surreal oversized utensil scene","Floating ingredients burst",
+  "Hyper-dynamic sports energy","Cinematic levitation concept","App UI integrated product world",
+  "Health condition symbolism","Pantry-to-plate transformation","Ingredient orbit scene","Bold premium advertising composite"
+];
+
+const sceneOptions = [
+  "clean premium app-growth creative with realistic phone framing",
+  "bright wellness kitchen scene with soft daylight and calm mood",
+  "premium editorial tabletop with subtle ingredients and negative space",
+  "social-first lifestyle setup with modern everyday realism",
+  "high-conversion app-install creative with a phone-in-hand feel",
+  "minimal studio setup with premium shadows and polished surfaces",
+  "breakfast planning scene with calm morning light",
+  "lunch decision moment in a modern work-from-home setting",
+  "post-workout wellness scene with energetic but clean styling",
+  "family meal-planning scene with warm natural context",
+  "pantry-inspired setup with a few visible ingredients and phone UI",
+  "healthy grocery-to-app transition scene",
+  "soft luxury dining scene with rich textures and restraint",
+  "UGC-style but polished social ad environment",
+  "premium smartphone lifestyle scene with strong ad clarity",
+  "regional cuisine spotlight scene with culturally relevant styling",
+  "calm wellness portrait setup with the app as decision guide",
+  "clean desk-side planning scene for busy professionals",
+  "healthy habit routine scene with realistic daily-life energy",
+  "app-first minimal scene with strong product clarity",
+  "close-up premium food ad environment with shallow depth of field",
+  "vibrant healthy drink setup with fresh ingredient energy",
+  "premium meal prep counter scene with modern organization",
+  "high-end commercial shot with cinematic ad lighting",
+  "simple neutral background with hero subject isolation",
+  "phone-and-plate composition with realistic interaction",
+  "soft healthcare-adjacent wellness scene without clinical feel",
+  "aspirational but believable home dining scene",
+  "fresh ingredient scatter scene with strong premium control",
+  "scroll-stopping ad frame built for social performance"
+];
+
+const mealActions = [
+  "scrolling through tailored meal recommendations on the SmartMeal app",
+  "holding a plated meal beside the SmartMeal recipe screen",
+  "tapping a condition-aware category before revealing a meal",
+  "swiping through region-specific healthy meal ideas",
+  "placing a cooked meal beside a phone showing the recipe detail page",
+  "opening the pantry feature before choosing a recipe",
+  "selecting a diabetic-friendly meal from a recommendation carousel",
+  "comparing a meal image with the SmartMeal app result",
+  "saving a meal while the phone UI stays in sharp focus",
+  "showing a hand reaching toward a plated meal and phone together",
+  "revealing a meal after a clean app-first opening frame",
+  "lifting a fork slightly while the SmartMeal UI stays visible",
+  "zooming from app screen to finished meal",
+  "highlighting a heart-friendly meal suggestion in a realistic scene",
+  "showing a pantry-based meal suggestion next to ingredients",
+  "placing the phone down beside a fresh plated meal",
+  "revealing a recipe card then cutting to the actual meal",
+  "using the app during a lunch planning moment",
+  "showing meal selection after browsing health-support categories",
+  "tapping allergens or preference filters before meal reveal",
+  "switching from homepage recommendations to plated food",
+  "framing the meal as a result of SmartMeal guidance",
+  "moving from grocery or pantry context into the cooked meal",
+  "showing a warm family-style meal beside the app screen",
+  "demonstrating quick discovery of a relevant meal",
+  "capturing a plated meal in a premium editorial ad setup",
+  "showing a user choosing a meal for a specific goal",
+  "pairing the finished meal with app-led decision making",
+  "revealing a better-for-you meal in a clean social ad scene",
+  "placing the focus on the app helping decide what to eat"
+];
+
+const drinkActions = [
+  "scrolling through tailored drink recommendations on SmartMeal",
+  "holding a healthy drink beside the SmartMeal app screen",
+  "revealing a smoothie after the app suggests it",
+  "tapping a wellness-focused drink category",
+  "placing a chilled drink next to a phone showing recipe details",
+  "showing a user choosing a drink for a health goal",
+  "swiping through drink ideas matched to preferences",
+  "lifting the drink naturally while the app stays visible",
+  "pairing a smoothie with the SmartMeal homepage",
+  "showing a drink suggestion after opening pantry-based ideas",
+  "selecting an anti-inflammatory drink from the app",
+  "framing the drink as a result of SmartMeal guidance",
+  "highlighting ingredients beside the drink and the app UI",
+  "moving from app screen to finished beverage",
+  "presenting the drink in a premium app-growth ad scene",
+  "revealing a drink recommendation after a clean UI opener",
+  "showing a calm sip moment with the SmartMeal screen nearby",
+  "demonstrating fast discovery of a relevant drink",
+  "using the app during a breakfast planning moment",
+  "showing a condition-aware drink choice in a real lifestyle scene",
+  "tapping filters before the drink recommendation appears",
+  "showing the drink as a practical daily support choice",
+  "moving from ingredient context to finished beverage",
+  "keeping the phone and drink equally prominent",
+  "showing a user saving a drink idea in-app",
+  "revealing the drink after a search or recommendation flow",
+  "showing region-aware healthy drink inspiration",
+  "using a phone-in-hand scene to sell the app experience",
+  "presenting the drink as a smarter everyday option",
+  "focusing on the app helping decide what to drink"
+];
+
+const visualDirections = [
+  {
+    lead:"Build this as a high-converting acquisition ad with immediate clarity.",
+    ui:"Make the SmartMeal interface feel central, useful, and instantly understandable.",
+    subject:"Let the food or drink feel like the payoff of SmartMeal guidance.",
+    mood:"Keep the mood clean, premium, modern, and conversion-oriented.",
+    ending:"Prioritize ad readability, appetite appeal, and product understanding."
+  },
+  {
+    lead:"Create this as a premium editorial-style social ad with stronger lifestyle appeal.",
+    ui:"Use the app interface as a believable lifestyle tool rather than a static screen mockup.",
+    subject:"Make the subject feel aspirational but still realistic and attainable.",
+    mood:"Use a softer, elevated wellness tone with polished restraint.",
+    ending:"Balance emotional pull, premium aesthetics, and app relevance."
+  },
+  {
+    lead:"Approach this as a scroll-stopping performance creative designed for fast impact.",
+    ui:"Show SmartMeal as the decision engine that helps narrow choices quickly.",
+    subject:"Frame the subject as the immediate answer to the user's need or goal.",
+    mood:"Keep the pacing visually sharp, decisive, and social-first.",
+    ending:"Favor stronger contrast, cleaner hierarchy, and instant understanding."
+  },
+  {
+    lead:"Position this as a trust-building health-support ad with practical daily-life relevance.",
+    ui:"Make the SmartMeal UI feel supportive, guided, and easy to use.",
+    subject:"Let the visual communicate better everyday choices rather than indulgent excess.",
+    mood:"Keep the tone reassuring, useful, and health-aware without feeling clinical.",
+    ending:"Emphasize credibility, usability, and personal relevance."
+  },
+  {
+    lead:"Treat this as a product-story ad that connects SmartMeal features to a concrete outcome.",
+    ui:"Use the interface to clearly express the product feature in action.",
+    subject:"Show the subject as proof of what the feature helps the user discover.",
+    mood:"Keep the visual polished, strategic, and app-growth focused.",
+    ending:"Make the ad feel purposeful, persuasive, and tightly branded to the setup."
+  }
+];
+
+const activeVisualTemplates = [
+  ({adType, platform, audience, region, condition, feature, pillar, benefit, uiBlock, subjectBlock, ingredientBlock, angle, action, scene, composition}) => `Create a high-converting ${adType.toLowerCase()} visual for the SmartMeal app, optimized for ${platform}. SmartMeal is a personalized recipe app that helps users discover meals and drinks tailored to health needs, preferences, pantry context, and better daily nutrition choices.
+
+Campaign framing:
+- Audience: ${audience}
+- Region / country: ${region}
+- Health support angle: ${condition}
+- Product feature in focus: ${feature}
+- Value pillar: ${pillar}
+- Main benefit: ${benefit}
+
+Visual structure:
+${uiBlock}
+${subjectBlock}
+${ingredientBlock}
+Use a ${angle.toLowerCase()} with this action or motion: ${action}.
+Scene notes: ${scene}.
+
+Direction:
+- Make the ad feel fast, clear, and performance-oriented.
+- Let the SmartMeal interface explain the value quickly.
+- Keep the visual premium, realistic, and app-install ready.
+- Make the subject feel like the result of SmartMeal guidance.
+- Preserve strong readability and social-first clarity.
+
+Text-free only. No CTA text, no headline overlays, no stickers, no fake badges, no watermarks, and no extra decorative UI outside the believable SmartMeal interface.
+
+${composition}`,
+  ({adType, platform, audience, region, condition, feature, pillar, benefit, uiBlock, subjectBlock, ingredientBlock, angle, action, scene, composition}) => `Design a premium ${adType.toLowerCase()} creative for SmartMeal, built for ${platform}. The ad should present SmartMeal as a health-aware, personalized recipe app that turns uncertainty into more relevant food and drink decisions.
+
+Strategic message:
+- Audience: ${audience}
+- Region / country: ${region}
+- Condition/support need: ${condition}
+- Feature spotlight: ${feature}
+- Pillar: ${pillar}
+- Benefit: ${benefit}
+
+Visual direction:
+${uiBlock}
+${subjectBlock}
+${ingredientBlock}
+Use a ${angle.toLowerCase()} with ${action}.
+Scene notes: ${scene}.
+
+Creative emphasis:
+- Lean into a premium editorial tone.
+- Make the app feel supportive, polished, and trustworthy.
+- Let the subject feel aspirational but believable.
+- Keep the composition controlled and emotionally clear.
+- Balance appetite appeal with product understanding.
+
+No text on the image. No price badges, no CTA overlays, no watermarks, and no fake UI beyond the believable SmartMeal screen.
+
+${composition}`,
+  ({adType, platform, audience, region, condition, feature, pillar, benefit, uiBlock, subjectBlock, ingredientBlock, angle, action, scene, composition}) => `Build a scroll-stopping ${adType.toLowerCase()} visual for SmartMeal, optimized for ${platform}. Position SmartMeal as the app that helps users make faster, smarter, and more relevant food choices based on needs, goals, and daily context.
+
+Core campaign setup:
+- Audience: ${audience}
+- Region / country: ${region}
+- Health support angle: ${condition}
+- Product feature focus: ${feature}
+- Value pillar: ${pillar}
+- Benefit promise: ${benefit}
+
+Execution:
+${uiBlock}
+${subjectBlock}
+${ingredientBlock}
+Use a ${angle.toLowerCase()} and the motion or action: ${action}.
+Scene notes: ${scene}.
+
+Make this direction feel:
+- sharper and more social-first,
+- more decisive in composition,
+- cleaner in hierarchy,
+- highly conversion-oriented,
+- instantly understandable.
+
+Keep the creative text-free and premium. No headline text, CTA text, stickers, labels, or watermark elements.
+
+${composition}`,
+  ({adType, platform, audience, region, condition, feature, pillar, benefit, uiBlock, subjectBlock, ingredientBlock, angle, action, scene, composition}) => `Create a trust-building ${adType.toLowerCase()} visual for SmartMeal, tailored for ${platform}. SmartMeal should feel like a practical decision-support tool for people who want food choices that better reflect their health needs and everyday reality.
+
+Campaign intent:
+- Audience: ${audience}
+- Region / country: ${region}
+- Health support angle: ${condition}
+- Product feature focus: ${feature}
+- Value pillar: ${pillar}
+- Main benefit: ${benefit}
+
+Visual build:
+${uiBlock}
+${subjectBlock}
+${ingredientBlock}
+Use a ${angle.toLowerCase()} with ${action}.
+Scene notes: ${scene}.
+
+Direction:
+- Keep the tone reassuring, useful, and premium.
+- Make the interface feel easy to trust and easy to use.
+- Let the subject communicate a better daily-life outcome.
+- Avoid excess styling or clutter.
+- Keep the creative realistic, warm, and strategically clear.
+
+The image must remain text-free. No CTA overlays, no sale graphics, no fake review badges, no watermarks.
+
+${composition}`,
+  ({adType, platform, audience, region, condition, feature, pillar, benefit, uiBlock, subjectBlock, ingredientBlock, angle, action, scene, composition}) => `Develop a product-story ${adType.toLowerCase()} creative for SmartMeal, optimized for ${platform}. The visual should show how SmartMeal connects a real user need to a clear food or drink outcome through a specific app feature.
+
+Story setup:
+- Audience: ${audience}
+- Region / country: ${region}
+- Condition/support angle: ${condition}
+- Product feature in action: ${feature}
+- Value pillar: ${pillar}
+- Benefit: ${benefit}
+
+Creative structure:
+${uiBlock}
+${subjectBlock}
+${ingredientBlock}
+Use a ${angle.toLowerCase()} and show ${action}.
+Scene notes: ${scene}.
+
+What this version should emphasize:
+- stronger feature storytelling,
+- clearer app-to-outcome logic,
+- premium advertising discipline,
+- believable lifestyle relevance,
+- a more intentional and branded visual narrative.
+
+Text-free only. No slogans on-image, no CTA text, no promo labels, no watermark elements.
+
+${composition}`
+];
+
+const mjStyleAddOns = [
+  "high realism, premium commercial polish, disciplined composition,",
+  "crisp ad-photography feel, believable product lighting, refined visual hierarchy,",
+  "cinematic premium ad look, controlled highlights, polished realism,",
+  "clean branded-ad discipline, shallow depth, believable materials,",
+  "commercial-grade realism, premium contrast, restrained styling,"
+];
+
+const captionTemplates = [
+  ({hook,itemType,condition,feature,benefit,tags}) => `${hook}. SmartMeal helps users discover ${itemType} that align with ${condition.toLowerCase()}, preferences, and everyday routine. ${feature} makes the experience feel more useful and personal. ${benefit}. ${tags}`,
+  ({hook,itemType,condition,feature,benefit,tags}) => `${hook}. From smarter filters to more relevant ${itemType}, SmartMeal helps users make better food decisions with less guesswork. Support focus: ${condition}. Feature spotlight: ${feature}. ${benefit}. ${tags}`,
+  ({hook,itemType,condition,feature,benefit,tags}) => `${hook}. SmartMeal turns health-support goals into more practical ${itemType} discovery. With ${feature.toLowerCase()} and more relevant recommendations, users can choose with more confidence. ${benefit}. ${tags}`,
+  ({hook,itemType,condition,feature,benefit,tags}) => `${hook}. Better choices feel easier when the app actually reflects your needs. SmartMeal supports ${condition.toLowerCase()} through ${feature.toLowerCase()} and personalized ${itemType} discovery. ${benefit}. ${tags}`,
+  ({hook,itemType,condition,feature,benefit,tags}) => `${hook}. SmartMeal is built to make ${itemType} discovery feel less overwhelming and more relevant. With ${feature.toLowerCase()} at the center, users can move from uncertainty to better choices faster. ${benefit}. ${tags}`
+];
+
+const copyTemplates = [
+  ({hook,audience,itemType,condition,feature,benefit}) => `Headline: ${hook}
+Primary copy: SmartMeal helps ${audience.toLowerCase()} discover ${itemType} that align with ${condition.toLowerCase()}, preferences, and everyday routine.
+Feature line: ${feature} makes the decision process feel clearer, more useful, and more personal.
+Benefit line: ${benefit}
+CTA copy for post text only: Download SmartMeal and explore smarter recommendations tailored to you.`,
+  ({hook,audience,itemType,condition,feature,benefit}) => `Headline: ${hook}
+Primary copy: For ${audience.toLowerCase()}, SmartMeal makes it easier to find ${itemType} that fit real goals instead of generic advice.
+Feature line: ${feature} helps reduce guesswork and surface more relevant options.
+Benefit line: ${benefit}
+CTA copy for post text only: Download SmartMeal to discover more relevant recipes and drink ideas.`,
+  ({hook,audience,itemType,condition,feature,benefit}) => `Headline: ${hook}
+Primary copy: SmartMeal supports ${condition.toLowerCase()} by helping ${audience.toLowerCase()} find more relevant ${itemType} with less friction.
+Feature line: ${feature} turns browsing into guided decision-making.
+Benefit line: ${benefit}
+CTA copy for post text only: Try SmartMeal and start discovering better-fit options today.`,
+  ({hook,audience,itemType,condition,feature,benefit}) => `Headline: ${hook}
+Primary copy: If choosing the right ${itemType} feels overwhelming, SmartMeal helps simplify the process for ${audience.toLowerCase()}.
+Feature line: ${feature} makes the app feel practical, helpful, and easy to return to daily.
+Benefit line: ${benefit}
+CTA copy for post text only: Download SmartMeal for more personalized guidance.`,
+  ({hook,audience,itemType,condition,feature,benefit}) => `Headline: ${hook}
+Primary copy: SmartMeal helps ${audience.toLowerCase()} move from random inspiration to more purposeful ${itemType} choices.
+Feature line: ${feature} puts relevance and support at the center of discovery.
+Benefit line: ${benefit}
+CTA copy for post text only: Explore SmartMeal and make smarter food decisions faster.`
+];
+
+const manipulationTemplates = [
+  ({style,intensity,mood,condition,feature,metaphor,benefit,includeUI,subject,ing,scene,notes}) => `Create an image graphics manipulation concept for SmartMeal using a ${style.toLowerCase()} approach with ${intensity.toLowerCase()} intensity and a ${mood.toLowerCase()} mood.
+
+Core meaning:
+- Health condition/support type: ${condition}
+- Product feature to communicate: ${feature}
+- Visual metaphor: ${metaphor}
+- Main user benefit: ${benefit}
+
+Direction:
+${includeUI}
+${subject}
+Ingredient direction: ${ing}
+Scene note: ${scene}
+Build the composition so the manipulated effect feels integrated, premium, and strategically tied to the product story. Use the graphic device to dramatize how SmartMeal helps guide better choices, not just to decorate the image. ${notes}
+
+Keep it premium, ad-ready, visually intentional, and text-free. No on-image CTA, no fake badges, no stickers, no watermarks.`,
+  ({style,intensity,mood,condition,feature,metaphor,benefit,includeUI,subject,ing,scene,notes}) => `Develop a SmartMeal image manipulation ad concept in a ${style.toLowerCase()} style at ${intensity.toLowerCase()} intensity with a ${mood.toLowerCase()} visual tone.
+
+Strategic intent:
+- Condition angle: ${condition}
+- Feature spotlight: ${feature}
+- Visual metaphor: ${metaphor}
+- User benefit: ${benefit}
+
+Execution:
+${includeUI}
+${subject}
+Ingredient direction: ${ing}
+Scene note: ${scene}
+Let the manipulated world communicate movement, meaning, and product value. The surreal effect should make the SmartMeal benefit easier to feel and understand at a glance. ${notes}
+
+Keep the final concept premium, deliberate, and commercial rather than random or chaotic. Text-free only.`,
+  ({style,intensity,mood,condition,feature,metaphor,benefit,includeUI,subject,ing,scene,notes}) => `Generate a premium SmartMeal graphics-manipulation concept using ${style.toLowerCase()} with ${intensity.toLowerCase()} intensity and a ${mood.toLowerCase()} mood.
+
+Message architecture:
+- Support need: ${condition}
+- Product feature: ${feature}
+- Metaphor: ${metaphor}
+- Benefit: ${benefit}
+
+Creative direction:
+${includeUI}
+${subject}
+Ingredient direction: ${ing}
+Scene note: ${scene}
+Make the manipulated effect feel like a bold advertising metaphor for smarter food discovery and condition-aware decision support. ${notes}
+
+The finished idea should feel polished, strategic, and highly art-directed, with no text overlays or sticker-like elements.`,
+  ({style,intensity,mood,condition,feature,metaphor,benefit,includeUI,subject,ing,scene,notes}) => `Create a visually bold but commercially polished SmartMeal manipulation concept through ${style.toLowerCase()} styling, ${intensity.toLowerCase()} intensity, and a ${mood.toLowerCase()} atmosphere.
+
+What it must communicate:
+- Condition: ${condition}
+- Feature: ${feature}
+- Metaphor: ${metaphor}
+- Benefit: ${benefit}
+
+Direction:
+${includeUI}
+${subject}
+Ingredient direction: ${ing}
+Scene note: ${scene}
+Use the manipulation as a high-impact visual explanation of how SmartMeal makes better choices feel active, intuitive, and meaningful. ${notes}
+
+Keep the composition premium, ad-ready, and text-free.`,
+  ({style,intensity,mood,condition,feature,metaphor,benefit,includeUI,subject,ing,scene,notes}) => `Build a SmartMeal ad manipulation concept in a ${style.toLowerCase()} direction, with ${intensity.toLowerCase()} intensity and a ${mood.toLowerCase()} finish.
+
+Concept foundation:
+- Health support angle: ${condition}
+- Feature in focus: ${feature}
+- Visual metaphor: ${metaphor}
+- Benefit promise: ${benefit}
+
+Creative build:
+${includeUI}
+${subject}
+Ingredient direction: ${ing}
+Scene note: ${scene}
+Let the manipulated effect create a different but still coherent interpretation of the same campaign theme, with stronger visual symbolism tied to SmartMeal's value. ${notes}
+
+Keep everything cinematic, premium, intentional, and free of on-image text or artificial badges.`
+];
+
+function section(title, desc, badge, content){
+  return `
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <h3>${title}</h3>
+          <p>${desc}</p>
+        </div>
+        ${badge ? `<div class="badge">${badge}</div>` : ''}
+      </div>
+      ${content}
+    </section>`;
+}
+
+function outputBlock(title, key, tall=false, withGenerate=false){
+  return `
+    <div class="output-card">
+      <div class="copy-row">
+        <div>
+          <h3>${title}</h3>
+          <div class="meta">Copy or auto-generate a fresh version.</div>
+        </div>
+        <div class="row-actions">
+          ${withGenerate ? `<button class="btn secondary small" data-generate="${key}" type="button">Auto-generate</button>` : ''}
+          <button class="btn secondary small" data-copy="${key}" type="button">Copy</button>
+        </div>
+      </div>
+      <div class="output ${tall ? 'tall' : ''}" data-o="${key}"></div>
+    </div>`;
+}
+
+function template(kind){
+  const isMeal = kind === 'meal';
+  const actions = isMeal ? mealActions : drinkActions;
+  return `
+    <div class="layout">
+      <section class="stack left-scroll">
+        ${section(
+          '1. Campaign Setup',
+          'Start with the ad engine, platform, duration, audience, and SmartMeal value message.',
+          'Core setup',
+          `<div class="form-grid">
+            <div><label>Prompt engine</label><select data-f="engine"><option>Standard Ad Prompt</option><option>Midjourney Image</option><option>Midjourney Video</option></select></div>
+            <div><label>Ad type</label><select data-f="adType">${adTypes.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Primary platform</label><select data-f="platform"></select></div>
+            <div><label>Video platform</label><select data-f="videoPlatform"></select></div>
+            <div><label>Recommended duration</label><select data-f="duration"></select></div>
+            <div><label>Aspect ratio</label><select data-f="aspect"><option>9:16</option><option>4:5</option><option>1:1</option><option>16:9</option></select></div>
+            <div><label>Audience option</label><select data-f="audienceSelect">${audiences.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Audience field</label><input data-f="audience" value="Busy professionals" /></div>
+            <div><label>Health condition / support type</label><select data-f="condition">${healthConditions.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Product feature focus</label><select data-f="feature">${productFeatures.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Value pillar</label><select data-f="pillar">
+              <option>Condition-aware meal discovery</option>
+              <option>Personalized recipe recommendations</option>
+              <option>Pantry-inspired planning</option>
+              <option>Allergen-aware browsing</option>
+              <option>Nutrition and calorie tracking</option>
+              <option>Regional healthy food inspiration</option>
+            </select></div>
+            <div><label>Main benefit</label><input data-f="benefit" value="helps users quickly discover recipes that fit their health needs" /></div>
+          </div>`
+        )}
+
+        ${section(
+          '2. Visual Direction',
+          'Choose the creative angle, region, ingredient visibility, scene style, and motion.',
+          'Visual design',
+          `<div class="form-grid">
+            <div><label>Visual angle</label><select data-f="angle">${visualAngles.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>${isMeal ? 'Meal' : 'Drink'} visual mode</label><select data-f="visualMode">
+              <option>Include ${isMeal ? 'meal' : 'drink'} visual</option>
+              <option>Exclude ${isMeal ? 'meal' : 'drink'} visual (UI-first ad)</option>
+              <option>Hybrid (UI + subtle ${isMeal ? 'meal' : 'drink'} context)</option>
+            </select></div>
+            <div><label>Region / country</label><input data-f="region" value="${isMeal ? 'Nigeria' : 'Global'}" /></div>
+            <div><label>Include ingredients</label><select data-f="includeIngredients"><option>Yes - visible supporting ingredients</option><option>Minimal - subtle ingredients only</option><option>No - avoid visible loose ingredients</option></select></div>
+            <div class="full"><label>${isMeal ? 'Meal / dish' : 'Drink / beverage'} name</label><input data-f="itemName" value="${isMeal ? 'Jollof Rice' : 'Green Smoothie'}" /></div>
+            <div class="full"><label>Ingredients field</label><input data-f="ingredients" value="${isMeal ? 'rice, tomato, peppers, onion, protein' : 'spinach, banana, pineapple, chia seeds, almond milk'}" /></div>
+            <div class="full"><label>Actions / motions</label><select data-f="action">${actions.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Scene note options</label><select data-f="sceneSelect">${sceneOptions.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Scene notes field</label><input data-f="sceneField" value="${sceneOptions[0]}" /></div>
+            <div class="full">
+              <div class="actions">
+                <button class="btn secondary small" data-act="autoScene" type="button">Auto-suggest scene notes</button>
+              </div>
+            </div>
+          </div>`
+        )}
+
+        ${section(
+          '3. SmartMeal UI & Reference Controls',
+          'Use real app screenshots or lock composition when working from uploaded reference images.',
+          'Smart controls',
+          `<div class="stack">
+            <div class="soft">
+              <div class="toggle">
+                <input type="checkbox" data-f="useScreenshot" />
+                <div>
+                  <label style="margin:0">Use existing SmartMeal UI or app screenshot</label>
+                  <div class="muted">Preserve your app screenshot layout or use it as a visual reference inside the ad concept.</div>
+                </div>
+              </div>
+              <div class="mini-grid" style="margin-top:12px">
+                <div><label>Screenshot mode</label><select data-f="screenshotMode">
+                  <option>Preserve exact screenshot layout</option>
+                  <option>Place screenshot naturally on a phone screen</option>
+                  <option>Use screenshot as styling reference only</option>
+                  <option>Recreate a similar app-browsing moment</option>
+                </select></div>
+                <div><label>Screenshot content type</label><select data-f="screenType">
+                  <option>Homepage / recommendations</option>
+                  <option>Recipe detail</option>
+                  <option>Health-support category</option>
+                  <option>Pantry</option>
+                  <option>Tracking / dashboard</option>
+                  <option>Search / discovery</option>
+                  <option>Other</option>
+                </select></div>
+              </div>
+              <div style="margin-top:12px">
+                <label>UI screenshot notes</label>
+                <textarea data-f="screenNotes">show a clean SmartMeal app interface with realistic mobile framing</textarea>
+              </div>
+            </div>
+
+            <div class="soft">
+              <div class="toggle">
+                <input type="checkbox" data-f="keepComposition" />
+                <div>
+                  <label style="margin:0">Maintain same composition for uploaded reference</label>
+                  <div class="muted">Preserve layout, plating, vessel, ingredient arrangement, and avoid invented garnishes or extra props.</div>
+                </div>
+              </div>
+            </div>
+          </div>`
+        )}
+
+        ${section(
+          '4. Hooks & Video Frames',
+          'Generate stronger starts and endings for short-form creative, then refine if needed.',
+          'Hooks + video',
+          `<div class="form-grid">
+            <div><label>Selected hook</label><select data-f="hookSelect">${hooks.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Hook field</label><input data-f="hook" value="${hooks[0]}" /></div>
+            <div class="full"><label>Start frame</label><textarea data-f="startFrame"></textarea></div>
+            <div class="full"><label>End frame</label><textarea data-f="endFrame"></textarea></div>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" data-act="autoHook" type="button">Auto-pick hook</button>
+            <button class="btn secondary" data-act="autoFrames" type="button">Auto-generate start + end frames</button>
+          </div>`
+        )}
+
+        ${section(
+          '5. Image Graphics Manipulation',
+          'Build stylized visual concepts like your attached image, while tying the concept to SmartMeal product features and health support positioning.',
+          'Creative manipulation',
+          `<div class="form-grid">
+            <div><label>Manipulation style</label><select data-f="manipStyle">${manipulationStyles.map(v=>`<option>${v}</option>`).join('')}</select></div>
+            <div><label>Manipulation intensity</label><select data-f="manipIntensity"><option>Subtle</option><option>Medium</option><option>Bold</option></select></div>
+            <div><label>Graphic mood</label><select data-f="manipMood"><option>Premium</option><option>Playful</option><option>Athletic</option><option>Cinematic</option><option>Luxury editorial</option></select></div>
+            <div><label>Visual metaphor</label><input data-f="manipMetaphor" value="smarter food choices feel active, exciting, and guided" /></div>
+            <div class="full"><label>Manipulation notes</label><textarea data-f="manipNotes">Use the product feature and health condition as the meaning behind the visual effect, not random decoration. Keep it ad-ready and intentional.</textarea></div>
+          </div>`
+        )}
+
+        <section class="section-card sticky-actions">
+          <div class="section-head">
+            <div>
+              <h3>6. Export Actions</h3>
+              <p>Auto-generate individual outputs, copy everything at once, or download a plain text package.</p>
+            </div>
+            <div class="status" data-o="status">Ready</div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" data-act="generateAll" type="button">Auto-generate all outputs</button>
+            <button class="btn secondary" data-act="copyAll" type="button">Copy all outputs</button>
+            <button class="btn accent" data-act="download" type="button">Download .txt</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="stack right-scroll">
+        ${outputBlock('Active Visual Prompt','visual',true,true)}
+        ${outputBlock('Midjourney Prompt Pack','mj',true,true)}
+        ${outputBlock('Image Manipulation Prompt','manip',true,true)}
+        ${outputBlock('Caption + Hashtags','caption',false,true)}
+        ${outputBlock('Copy Pack','copy',false,true)}
+        ${outputBlock('Short Video Frames','frames',true,true)}
+      </section>
+    </div>`;
+}
+
+document.getElementById('meal').innerHTML = template('meal');
+document.getElementById('drink').innerHTML = template('drink');
+
+function wirePanel(panel, kind){
+  const q = sel => panel.querySelector(sel);
+  const qa = sel => [...panel.querySelectorAll(sel)];
+  const fields = {};
+  qa('[data-f]').forEach(el => fields[el.dataset.f] = el);
+  const outputs = {};
+  qa('[data-o]').forEach(el => outputs[el.dataset.o] = el);
+
+  function flashButton(btn, label='Generated'){
+    const old = btn.textContent;
+    btn.textContent = label;
+    setTimeout(()=>{ btn.textContent = old; }, 1100);
+  }
+
+  function setStatus(msg){
+    outputs.status.textContent = msg;
+    clearTimeout(setStatus.t);
+    setStatus.t = setTimeout(()=> outputs.status.textContent = 'Ready', 1300);
+  }
+
+  function setPlatforms(){
+    const keys = Object.keys(platformDurations);
+    ['platform','videoPlatform'].forEach(k => fields[k].innerHTML = keys.map(v=>`<option>${v}</option>`).join(''));
+    fields.platform.value = kind === 'meal' ? 'Instagram Reels' : 'TikTok';
+    fields.videoPlatform.value = fields.platform.value;
+    setDurations();
+  }
+
+  function setDurations(){
+    fields.duration.innerHTML = platformDurations[fields.videoPlatform.value].map(v=>`<option>${v}</option>`).join('');
+  }
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function syncHookFromSelect(){ fields.hook.value = fields.hookSelect.value; render(); }
+  function syncSelectFromHook(){
+    const idx = hooks.indexOf(fields.hook.value.trim());
+    if (idx >= 0) fields.hookSelect.value = hooks[idx];
+    render();
+  }
+  function syncAudienceFromSelect(){ fields.audience.value = fields.audienceSelect.value; render(); }
+  function syncSceneFromSelect(){ fields.sceneField.value = fields.sceneSelect.value; render(); }
+
+  function autoHook(){
+    const val = pick(hooks);
+    fields.hookSelect.value = val;
+    fields.hook.value = val;
+    render();
+    setStatus('Hook updated');
+  }
+
+  function autoScene(){
+    let pool = [...sceneOptions];
+    const feature = fields.feature.value.toLowerCase();
+    const condition = fields.condition.value.toLowerCase();
+    const platform = fields.platform.value.toLowerCase();
+    if (feature.includes('pantry')) pool = pool.filter(x => x.includes('pantry') || x.includes('grocery') || x.includes('meal prep')).concat(pool);
+    if (feature.includes('tracking')) pool = pool.filter(x => x.includes('app-first') || x.includes('desk') || x.includes('smartphone')).concat(pool);
+    if (condition.includes('heart') || condition.includes('diabetes')) pool = pool.filter(x => x.includes('wellness') || x.includes('premium') || x.includes('healthcare')).concat(pool);
+    if (platform.includes('tiktok') || platform.includes('instagram')) pool = pool.filter(x => x.includes('social') || x.includes('scroll') || x.includes('ugc')).concat(pool);
+    const val = pick(pool);
+    fields.sceneSelect.value = val;
+    fields.sceneField.value = val;
+    render();
+    setStatus('Scene notes suggested');
+  }
+
+  function aspectFlag(){
+    const map = {'9:16':'--ar 9:16','4:5':'--ar 4:5','1:1':'--ar 1:1','16:9':'--ar 16:9'};
+    return map[fields.aspect.value] || '--ar 4:5';
+  }
+
+  function ingredientsDirection(){
+    const mode = fields.includeIngredients.value;
+    const ing = fields.ingredients.value.trim();
+    if (mode.startsWith('Yes')) return `Include visible supporting ingredients such as ${ing} in a natural, premium way.`;
+    if (mode.startsWith('Minimal')) return `Use only subtle ingredient hints from ${ing}, kept secondary and restrained.`;
+    return `Avoid visible loose ingredients around the main subject.`;
+  }
+
+  function autoFrames(){
+    const item = fields.itemName.value.trim() || (kind === 'meal' ? 'healthy meal' : 'healthy drink');
+    const platform = fields.videoPlatform.value;
+    const action = fields.action.value;
+    const angle = fields.angle.value;
+    const region = fields.region.value.trim() || 'global';
+    const benefit = fields.benefit.value.trim();
+    const hook = fields.hook.value.trim() || hooks[0];
+    const scene = fields.sceneField.value.trim();
+
+    const openStyles = [
+      `Start with a bold, scroll-stopping opening frame.`,
+      `Open instantly with a high-impact visual.`,
+      `Begin with a clean, premium app-first scene.`,
+      `Hook attention immediately with a sharp, cinematic opener.`,
+      `Start with a fast, engaging visual moment.`
+    ];
+    const endStyles = [
+      `Close with a strong, satisfying payoff.`,
+      `End on a premium, emotionally clear final frame.`,
+      `Finish with a confident, conversion-driven moment.`,
+      `Close on a clean, decisive visual outcome.`,
+      `End with clarity and strong visual resolution.`
+    ];
+
+    const uiPart = fields.useScreenshot.checked
+      ? `Feature a SmartMeal UI screenshot (${fields.screenshotMode.value.toLowerCase()}, ${fields.screenType.value.toLowerCase()}).`
+      : `Show a realistic SmartMeal app interface with personalized recommendations.`;
+
+    let subject = '';
+    if (fields.visualMode.value.includes('Exclude')) subject = `Focus entirely on the app experience without showing the ${kind}.`;
+    else if (fields.visualMode.value.includes('Hybrid')) subject = `Show SmartMeal UI as primary with subtle ${kind} context from ${item}.`;
+    else subject = `Include a premium ${kind} visual of ${item}.`;
+
+    fields.startFrame.value = `${pick(openStyles)}
+${uiPart}
+Use a ${angle.toLowerCase()} with motion: ${action}.
+${subject}
+Context: ${region}. Scene tone: ${scene}.
+Hook alignment: "${hook}".
+Keep everything text-free and visually clean.`;
+
+    fields.endFrame.value = `${pick(endStyles)}
+Show SmartMeal helping the user make a better decision through ${fields.feature.value.toLowerCase()}: ${benefit}.
+Condition/support tie: ${fields.condition.value}.
+${subject}
+Optimize for ${platform} and duration: ${fields.duration.value}.
+Keep visuals premium, realistic, and text-free.`;
+
+    outputs.frames.textContent = buildFrames();
+    setStatus('Frames generated');
+  }
+
+  function uiBlockStandard(){
+    return fields.useScreenshot.checked
+      ? `Use an existing SmartMeal UI/app screenshot. ${fields.screenshotMode.value}. Screenshot content type: ${fields.screenType.value}. ${fields.screenNotes.value}.`
+      : `Show a believable SmartMeal app interface on a realistic mobile device, focused on personalized recommendations and easy navigation.`;
+  }
+
+  function compositionBlock(){
+    return fields.keepComposition.checked
+      ? `If a reference ${kind} image is uploaded, preserve the exact same composition, vessel, plating or layout, ingredient arrangement, and visual structure. Do not invent new ${kind} items, garnishes, side items, text, stickers, or overlays.`
+      : `Composition can be optimized for ad performance, but must remain realistic and premium.`;
+  }
+
+  function subjectBlockStandard(){
+    const item = fields.itemName.value.trim();
+    if (fields.visualMode.value.includes('Exclude')) return `Do not include a visible ${kind} image. Keep the ad UI-first and app-led.`;
+    if (fields.visualMode.value.includes('Hybrid')) return `Include SmartMeal UI as the hero and only subtle ${kind} context around it, hinting at ${item}.`;
+    return `Include a premium realistic ${kind} visual of ${item} that supports the SmartMeal app story.`;
+  }
+
+  function hashtags(){
+    const base = ['#SmartMeal','#HealthyEating','#RecipeApp','#MealPlanning','#WellnessApp'];
+    const extra = [];
+    const pillar = fields.pillar.value.toLowerCase();
+    if (pillar.includes('condition')) extra.push('#ConditionAwareEating','#BetterFoodChoices');
+    if (pillar.includes('pantry')) extra.push('#PantryMeals','#CookWhatYouHave');
+    if (pillar.includes('allergen')) extra.push('#AllergenAware','#SaferChoices');
+    if (pillar.includes('nutrition')) extra.push('#NutritionTracking','#CalorieTracking');
+    if (fields.condition.value.toLowerCase().includes('diabetes')) extra.push('#DiabetesFriendly');
+    if (fields.condition.value.toLowerCase().includes('heart')) extra.push('#HeartHealthy');
+    if (fields.region.value) extra.push('#'+fields.region.value.replace(/[^a-z0-9]/gi,''));
+    return [...base,...extra].slice(0,10).join(' ');
+  }
+
+  function buildVisualStandard(templateFn=null){
+    const fn = templateFn || pick(activeVisualTemplates);
+    return fn({
+      adType: fields.adType.value,
+      platform: fields.platform.value,
+      audience: fields.audience.value,
+      region: fields.region.value,
+      condition: fields.condition.value,
+      feature: fields.feature.value,
+      pillar: fields.pillar.value,
+      benefit: fields.benefit.value,
+      uiBlock: uiBlockStandard(),
+      subjectBlock: subjectBlockStandard(),
+      ingredientBlock: ingredientsDirection(),
+      angle: fields.angle.value,
+      action: fields.action.value,
+      scene: fields.sceneField.value,
+      composition: compositionBlock()
+    });
+  }
+
+  function mjSubject(){
+    const item = fields.itemName.value.trim() || (kind === 'meal' ? 'healthy meal' : 'healthy drink');
+    if (fields.visualMode.value.includes('Exclude')) return `realistic smartphone displaying a healthy recipe app interface, premium app advertisement`;
+    if (fields.visualMode.value.includes('Hybrid')) return `smartphone displaying a healthy recipe app beside ${kind === 'meal' ? 'a beautifully plated ' + item : 'a premium ' + item}, hybrid app and food advertisement`;
+    return kind === 'meal' ? `${item}, ultra realistic food advertisement, premium smart meal app campaign` : `${item}, ultra realistic beverage advertisement, premium smart meal app campaign`;
+  }
+
+  function mjIngredientBits(){
+    const mode = fields.includeIngredients.value;
+    if (mode.startsWith('Yes')) return `visible ingredients from ${fields.ingredients.value},`;
+    if (mode.startsWith('Minimal')) return `subtle ingredient hints from ${fields.ingredients.value},`;
+    return `no loose supporting ingredients,`;
+  }
+
+  function buildMJImage(styleAddon=null){
+    const addon = styleAddon || pick(mjStyleAddOns);
+    const ui = fields.useScreenshot.checked ? `existing SmartMeal UI screenshot reference, realistic mobile framing,` : `clean recipe app interface, realistic mobile screen,`;
+    return `${mjSubject()}, ${mjIngredientBits()} ${fields.condition.value.toLowerCase()}, ${fields.feature.value.toLowerCase()}, ${addon} cinematic lighting, soft side light, shallow depth of field, premium editorial advertisement, realistic lifestyle scene, ${fields.angle.value.toLowerCase()}, ${fields.action.value}, ${ui} ${fields.sceneField.value}, text-free visual, no text, no logo, no watermark ${aspectFlag()} --style raw --v 6`;
+  }
+
+  function buildMJVideo(){
+    const motionBits = kind === 'meal'
+      ? `subtle steam or natural heat movement when appropriate, smooth camera push-in, commercial food motion`
+      : `gentle liquid movement or condensation detail, smooth camera motion, premium beverage commercial motion`;
+    return `${mjSubject()}, ${mjIngredientBits()} ${fields.action.value}, smartphone recipe app context, ${fields.condition.value.toLowerCase()}, ${fields.feature.value.toLowerCase()}, ${motionBits}, ${fields.sceneField.value}, cinematic smooth motion, realistic lifestyle energy, text-free visual ${aspectFlag()} --style raw --video`;
+  }
+
+  function buildManipulation(templateFn=null){
+    const includeUI = fields.useScreenshot.checked ? `Use the supplied SmartMeal UI or screenshot as part of the concept.` : `Include a believable SmartMeal phone interface within the concept.`;
+    const subject = fields.visualMode.value.includes('Exclude')
+      ? `Make the app UI the hero and let the manipulation happen around the digital experience rather than around a visible ${kind}.`
+      : fields.visualMode.value.includes('Hybrid')
+      ? `Make SmartMeal UI primary while keeping subtle ${kind} context from ${fields.itemName.value.trim()} integrated into the manipulated scene.`
+      : `Use ${fields.itemName.value.trim()} as the manipulated hero subject and tie it directly to the app experience.`;
+    const fn = templateFn || pick(manipulationTemplates);
+    return fn({
+      style: fields.manipStyle.value,
+      intensity: fields.manipIntensity.value,
+      mood: fields.manipMood.value,
+      condition: fields.condition.value,
+      feature: fields.feature.value,
+      metaphor: fields.manipMetaphor.value,
+      benefit: fields.benefit.value,
+      includeUI,
+      subject,
+      ing: ingredientsDirection(),
+      scene: fields.sceneField.value,
+      notes: fields.manipNotes.value
+    });
+  }
+
+  function buildCaption(templateFn=null){
+    const fn = templateFn || pick(captionTemplates);
+    return fn({
+      hook: fields.hook.value,
+      itemType: kind === 'meal' ? 'meals' : 'drinks',
+      condition: fields.condition.value,
+      feature: fields.feature.value,
+      benefit: fields.benefit.value,
+      tags: hashtags()
+    });
+  }
+
+  function buildCopy(templateFn=null){
+    const fn = templateFn || pick(copyTemplates);
+    return fn({
+      hook: fields.hook.value,
+      audience: fields.audience.value,
+      itemType: kind === 'meal' ? 'meals' : 'drinks',
+      condition: fields.condition.value,
+      feature: fields.feature.value,
+      benefit: fields.benefit.value
+    });
+  }
+
+  function buildFrames(){
+    return `Powerful hook: ${fields.hook.value}
+
+Start frame:
+${fields.startFrame.value || 'Use the auto-generate button.'}
+
+End frame:
+${fields.endFrame.value || 'Use the auto-generate button.'}
+
+Recommended duration:
+${fields.duration.value}
+
+Frames should stay premium, text-free, and app-ad-ready. Any CTA belongs in captions, ad copy, or platform fields — not inside the image or video frame.`;
+  }
+
+  function render(){
+    outputs.visual.textContent = fields.engine.value === 'Midjourney Image'
+      ? buildMJImage()
+      : fields.engine.value === 'Midjourney Video'
+      ? buildMJVideo()
+      : buildVisualStandard();
+    outputs.mj.textContent = `MIDJOURNEY IMAGE
+${buildMJImage()}
+
+MIDJOURNEY VIDEO
+${buildMJVideo()}`;
+    outputs.manip.textContent = buildManipulation();
+    outputs.caption.textContent = buildCaption();
+    outputs.copy.textContent = buildCopy();
+    outputs.frames.textContent = buildFrames();
+  }
+
+  function generateOne(key){
+    if (key === 'visual') {
+      outputs.visual.textContent = fields.engine.value === 'Midjourney Image'
+        ? buildMJImage(pick(mjStyleAddOns))
+        : fields.engine.value === 'Midjourney Video'
+        ? buildMJVideo()
+        : buildVisualStandard(pick(activeVisualTemplates));
+    }
+    if (key === 'mj') {
+      outputs.mj.textContent = `MIDJOURNEY IMAGE
+${buildMJImage(pick(mjStyleAddOns))}
+
+MIDJOURNEY VIDEO
+${buildMJVideo()}`;
+    }
+    if (key === 'manip') outputs.manip.textContent = buildManipulation(pick(manipulationTemplates));
+    if (key === 'caption') outputs.caption.textContent = buildCaption(pick(captionTemplates));
+    if (key === 'copy') outputs.copy.textContent = buildCopy(pick(copyTemplates));
+    if (key === 'frames') autoFrames();
+    setStatus(`${key} generated`);
+  }
+
+  function copyText(text){
+    navigator.clipboard.writeText(text);
+  }
+
+  qa('[data-copy]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.dataset.copy;
+      copyText(outputs[key].textContent);
+      flashButton(btn, 'Copied');
+    });
+  });
+
+  qa('[data-generate]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.dataset.generate;
+      generateOne(key);
+      setStatus(key + ' generated');
+      flashButton(btn, 'Generated');
+    });
+  });
+
+  q('[data-act="generateAll"]').addEventListener('click', ()=>{
+    autoScene();
+    autoHook();
+    autoFrames();
+    outputs.visual.textContent = fields.engine.value === 'Midjourney Image'
+      ? buildMJImage(pick(mjStyleAddOns))
+      : fields.engine.value === 'Midjourney Video'
+      ? buildMJVideo()
+      : buildVisualStandard(pick(activeVisualTemplates));
+    outputs.mj.textContent = `MIDJOURNEY IMAGE
+${buildMJImage(pick(mjStyleAddOns))}
+
+MIDJOURNEY VIDEO
+${buildMJVideo()}`;
+    outputs.manip.textContent = buildManipulation(pick(manipulationTemplates));
+    outputs.caption.textContent = buildCaption(pick(captionTemplates));
+    outputs.copy.textContent = buildCopy(pick(copyTemplates));
+    outputs.frames.textContent = buildFrames();
+    setStatus('All outputs generated');
+    flashButton(q('[data-act="generateAll"]'), 'Generated');
+  });
+
+  q('[data-act="copyAll"]').addEventListener('click', ()=>{
+    const txt = `ACTIVE VISUAL PROMPT
+${outputs.visual.textContent}
+
+MIDJOURNEY PROMPTS
+${outputs.mj.textContent}
+
+IMAGE MANIPULATION PROMPT
+${outputs.manip.textContent}
+
+CAPTION + HASHTAGS
+${outputs.caption.textContent}
+
+COPY PACK
+${outputs.copy.textContent}
+
+VIDEO FRAMES
+${outputs.frames.textContent}`;
+    copyText(txt);
+    setStatus('All outputs copied');
+    flashButton(q('[data-act="copyAll"]'), 'Copied');
+  });
+
+  q('[data-act="download"]').addEventListener('click', ()=>{
+    const txt = `ACTIVE VISUAL PROMPT
+${outputs.visual.textContent}
+
+MIDJOURNEY PROMPTS
+${outputs.mj.textContent}
+
+IMAGE MANIPULATION PROMPT
+${outputs.manip.textContent}
+
+CAPTION + HASHTAGS
+${outputs.caption.textContent}
+
+COPY PACK
+${outputs.copy.textContent}
+
+VIDEO FRAMES
+${outputs.frames.textContent}`;
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `smartmeal-${kind}-creative-pack.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+  });
+
+  fields.platform.addEventListener('change', ()=>{ fields.videoPlatform.value = fields.platform.value; setDurations(); autoFrames(); });
+  fields.videoPlatform.addEventListener('change', ()=>{ setDurations(); autoFrames(); });
+  fields.hookSelect.addEventListener('change', syncHookFromSelect);
+  fields.hook.addEventListener('input', syncSelectFromHook);
+  fields.audienceSelect.addEventListener('change', syncAudienceFromSelect);
+  fields.sceneSelect.addEventListener('change', syncSceneFromSelect);
+
+  q('[data-act="autoHook"]').addEventListener('click', autoHook);
+  q('[data-act="autoFrames"]').addEventListener('click', autoFrames);
+  q('[data-act="autoScene"]').addEventListener('click', autoScene);
+
+  Object.values(fields).forEach(el=>{
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  setPlatforms();
+  syncAudienceFromSelect();
+  syncSceneFromSelect();
+  autoFrames();
+  render();
+}
+
+wirePanel(document.getElementById('meal'), 'meal');
+wirePanel(document.getElementById('drink'), 'drink');
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

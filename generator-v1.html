@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMeal Meal & Drink Prompt Generator</title>
+  <style>
+    :root{
+      --bg:#f5f5f5;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#111827;
+      --line:#e5e7eb;
+      --soft:#f9fafb;
+      --btn:#111827;
+      --btn-text:#ffffff;
+      --btn-secondary:#eef2f7;
+      --accent:#0f766e;
+      --radius:24px;
+      --dark:#0a0a0a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1440px;margin:0 auto;padding:32px 20px 48px}
+    h1{font-size:clamp(28px,3vw,42px);line-height:1.08;margin:0;letter-spacing:-.02em}
+    h2{margin:0 0 16px;font-size:22px;letter-spacing:-.01em}
+    .sub{max-width:980px;color:var(--muted);margin:10px 0 24px;font-size:16px;line-height:1.6}
+    .hero{background:var(--card);border-radius:28px;padding:32px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);margin-bottom:24px}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:#f3f4f6;border-radius:999px;padding:8px 14px;font-size:14px;color:#374151;margin-bottom:14px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    .tab-btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:16px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+    .tab-btn.active{background:var(--btn);color:#fff;border-color:var(--btn)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px}
+    .card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04)}
+    .desc,.section-note,.foot,.muted-note{color:var(--muted);font-size:13px;line-height:1.55}
+    .desc{font-size:14px;margin-top:-8px;margin-bottom:18px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .full{grid-column:1/-1}
+    label{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;color:var(--text);background:#fff;outline:none}
+    textarea{min-height:96px;resize:vertical;line-height:1.55}
+    .prompt-box{background:var(--dark);color:#f9fafb;border-radius:20px;padding:18px;white-space:pre-wrap;line-height:1.7;font-size:14px;min-height:320px}
+    .softbox{background:var(--soft);border-radius:18px;padding:16px}
+    .softgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    .label-sm{font-size:13px;color:var(--muted)}
+    .value{margin-top:4px;font-weight:600}
+    .btnrow,.actions,.inline-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .actions{margin-top:16px}
+    button{border:0;border-radius:16px;padding:12px 16px;font:inherit;cursor:pointer}
+    .primary{background:var(--btn);color:var(--btn-text)}
+    .secondary{background:var(--btn-secondary);color:var(--text)}
+    .download{background:var(--accent);color:#fff}
+    .toggle-wrap,.preset-box,.info-box{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:14px 16px}
+    .toggle-head,.toggle-row{display:flex;align-items:flex-start;gap:12px}
+    .toggle-head input[type="checkbox"]{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
+    .toggle-title{font-weight:700;font-size:14px;margin-bottom:4px}
+    .toggle-desc,.info-box p,.preset-box p{color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 0}
+    .pill-mini{display:inline-block;margin-top:8px;font-size:12px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:999px;padding:6px 10px}
+    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .tri-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+    .chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+    .chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;font-size:13px;font-weight:600;text-align:left}
+    .chip small{display:block;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.4}
+    .stack{display:flex;flex-direction:column;gap:24px}
+    .angle-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .angle-pill{background:#eef2f7;border-radius:999px;padding:6px 10px;font-size:12px;color:#334155}
+    .hidden{display:none}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+    @media (max-width: 760px){.wrap{padding:20px 14px 36px}.card,.hero{padding:18px}.form-grid,.softgrid,.mini-grid,.tri-grid,.chip-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="pill">✨ SmartMeal Image Workflow</div>
+      <h1>SmartMeal Meal & Drink Prompt Generator</h1>
+      <p class="sub">One combined generator with separate tabs for meals and drinks. Keep your meal composition locked when enhancing uploads, generate coordinated multi-angle meal prompts, and build drink prompts with presets, lifestyle controls, and context-aware action suggestions.</p>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="mealTab">Meal</button>
+        <button class="tab-btn" data-tab="drinkTab">Drink</button>
+      </div>
+    </section>
+
+    <section id="mealTab" class="tab-panel active">
+      <div class="grid">
+        <section class="card">
+          <h2>Meal Prompt Inputs</h2>
+          <div class="form-grid">
+            <div class="full">
+              <label for="mealName">Meal name</label>
+              <input id="mealName" value="Tropical Green Smoothie" />
+            </div>
+
+            <div class="full">
+              <label for="region">Region / country</label>
+              <input id="region" value="Global" />
+            </div>
+
+            <div>
+              <label for="cuisineStyle">Cuisine style</label>
+              <select id="cuisineStyle">
+                <option value="african">African</option>
+                <option value="asian">Asian</option>
+                <option value="western">Western / European</option>
+                <option value="middleEastern">Middle Eastern / Western Asia</option>
+                <option value="drinks" selected>Drinks / Smoothies</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="mealAngle">Primary angle</label>
+              <select id="mealAngle">
+                <option value="45" selected>45° Overhead</option>
+                <option value="90">90° Overhead</option>
+                <option value="0">0° Eye-Level</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="propLevel">Prop level</label>
+              <select id="propLevel">
+                <option value="minimal">Minimal</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="editorial">Rich Editorial</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="dishType">Dish type</label>
+              <select id="dishType">
+                <option value="main meal">Main meal</option>
+                <option value="soup">Soup / Stew</option>
+                <option value="rice dish">Rice dish</option>
+                <option value="drink" selected>Drink</option>
+                <option value="dessert">Dessert</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <div class="toggle-wrap">
+                <div class="toggle-head">
+                  <input id="preserveComposition" type="checkbox" />
+                  <div>
+                    <div class="toggle-title">Maintain same meal composition for uploaded image enhancement</div>
+                    <div class="toggle-desc">Use this when enhancing an uploaded image and the user wants the exact same food preserved. It prevents extra garnishes, side items, or invented ingredients from being added.</div>
+                    <div class="pill-mini">Locks original food composition</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="full">
+              <div class="toggle-wrap">
+                <div class="toggle-head">
+                  <input id="includeLifestyle" type="checkbox" />
+                  <div>
+                    <div class="toggle-title">Include person / lifestyle use</div>
+                    <div class="toggle-desc">Adds subtle human presence while keeping the meal or drink as the hero.</div>
+                    <div class="pill-mini">Lifestyle scene option</div>
+                  </div>
+                </div>
+
+                <div id="lifestyleControls" class="stack hidden">
+                  <div class="tri-grid">
+                    <div>
+                      <label for="lifestyleIntensity">Lifestyle intensity</label>
+                      <select id="lifestyleIntensity">
+                        <option value="subtle" selected>Subtle</option>
+                        <option value="medium">Medium</option>
+                        <option value="full">Full scene</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="persona">Preset persona</label>
+                      <select id="persona">
+                        <option value="none" selected>None / Custom</option>
+                        <option value="fitness">Fitness</option>
+                        <option value="corporate">Corporate</option>
+                        <option value="wellness">Wellness</option>
+                        <option value="family">Family</option>
+                        <option value="casual_cafe">Casual café</option>
+                        <option value="premium_editorial">Premium editorial</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="demographic">Demographic / subject</label>
+                      <input id="demographic" value="adult" />
+                    </div>
+                  </div>
+
+                  <div class="mini-grid">
+                    <div>
+                      <label for="action">Action / motion</label>
+                      <input id="action" value="holding and about to sip" />
+                    </div>
+                    <div>
+                      <label>&nbsp;</label>
+                      <button class="secondary" id="aiActionBtn" type="button">AI-powered action suggestion</button>
+                    </div>
+                  </div>
+
+                  <div class="section-note">The action generator is context-aware inside this file. It uses meal type, angle, persona, and lifestyle intensity to suggest realistic motions.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="full">
+              <label for="ingredients">Main ingredients</label>
+              <textarea id="ingredients">banana, pineapple, spinach, chia seeds, almond milk, lemon</textarea>
+            </div>
+
+            <div>
+              <label for="protein">Protein / hero element</label>
+              <input id="protein" value="smoothie glass" />
+            </div>
+
+            <div>
+              <label for="veg">Vegetables / supporting ingredients</label>
+              <input id="veg" value="spinach, pineapple, banana" />
+            </div>
+
+            <div class="full">
+              <label for="garnish">Garnish / topping notes</label>
+              <input id="garnish" value="minimal ingredient-based garnish already appropriate to the scene" />
+            </div>
+
+            <div class="full">
+              <label for="specialNotes">Special notes</label>
+              <textarea id="specialNotes">Keep the food or drink as the hero. Props and human presence must remain secondary and not distract from the subject.</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="stack">
+          <div class="card">
+            <h2>Meal Auto Styling Output</h2>
+            <div class="softgrid">
+              <div class="softbox">
+                <div class="label-sm">Selected surface</div>
+                <div class="value" id="surfaceOut"></div>
+              </div>
+              <div class="softbox">
+                <div class="label-sm">Scene logic</div>
+                <div class="value" id="sceneOut"></div>
+              </div>
+            </div>
+
+            <div class="btnrow">
+              <button class="primary" id="rotateBtn" type="button">Rotate surface</button>
+              <button class="secondary" id="copyBtn" type="button">Copy single prompt</button>
+              <button class="secondary" id="multiBtn" type="button">Generate 4-angle set</button>
+              <button class="download" id="downloadBtn" type="button">Download prompts as .txt</button>
+            </div>
+            <div class="foot">Includes single-prompt generation and one-click multi-angle prompt generation.</div>
+          </div>
+
+          <div class="card">
+            <h2>Generated Meal Prompt</h2>
+            <textarea id="promptOut" class="prompt-box" readonly></textarea>
+          </div>
+
+          <div class="card">
+            <h2>Multi-Angle Auto Generation</h2>
+            <div class="section-note">One click generates four coordinated prompts with consistent styling and angle-specific phrasing.</div>
+            <div class="angle-pills">
+              <span class="angle-pill">0° Eye-Level</span>
+              <span class="angle-pill">45° Overhead</span>
+              <span class="angle-pill">90° Overhead</span>
+              <span class="angle-pill">Lifestyle Hero Angle</span>
+            </div>
+            <textarea id="multiOut" class="prompt-box" style="min-height:520px" readonly></textarea>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="drinkTab" class="tab-panel">
+      <div class="grid">
+        <section class="card">
+          <h2>Drink Prompt Inputs</h2>
+          <p class="desc">Fill in the drink details and styling controls to auto-generate a production-ready prompt.</p>
+
+          <div class="preset-box" style="margin-bottom:18px;">
+            <label>Presets</label>
+            <p>Click a preset to auto-fill drink, styling, lifestyle, and motion defaults.</p>
+            <div class="chip-grid">
+              <button type="button" class="chip" data-preset="green_detox">Green Detox<small>Fresh wellness look, clean and vibrant.</small></button>
+              <button type="button" class="chip" data-preset="berry_protein">Berry Protein<small>Rich color, premium editorial styling.</small></button>
+              <button type="button" class="chip" data-preset="citrus_yogurt">Citrus Yogurt<small>Bright, creamy, polished breakfast vibe.</small></button>
+              <button type="button" class="chip" data-preset="tropical_energy">Tropical Energy<small>Lively fruit-forward scene with motion.</small></button>
+              <button type="button" class="chip" data-preset="fitness_lifestyle">Fitness Lifestyle<small>Active person-focused smoothie moment.</small></button>
+              <button type="button" class="chip" data-preset="wellness_portrait">Wellness Portrait<small>Calm premium portrait with drink interaction.</small></button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label for="drinkName">Drink name</label>
+              <input id="drinkName" value="Tropical Green Smoothie" />
+            </div>
+
+            <div>
+              <label for="drinkAngle">Angle</label>
+              <select id="drinkAngle">
+                <option value="45">45° hero</option>
+                <option value="0">0° eye-level</option>
+                <option value="90">90° top-down</option>
+                <option value="macro">Macro close-up</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <label for="drinkIngredients">Ingredients</label>
+              <textarea id="drinkIngredients">frozen banana, pineapple, spinach, lemon juice, chia seeds, almond milk</textarea>
+            </div>
+
+            <div class="full">
+              <label for="description">Drink description / flavor notes</label>
+              <textarea id="description">creamy sweetness, earthy freshness, zesty citrus tang, light nutty finish</textarea>
+            </div>
+
+            <div>
+              <label for="glasswareMode">Glassware option</label>
+              <select id="glasswareMode">
+                <option value="keep">Maintain uploaded image glassware</option>
+                <option value="generate">Generate new premium glassware</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="composition">Composition mode</label>
+              <select id="composition">
+                <option value="single">Single glass</option>
+                <option value="multi">Multi-glass</option>
+                <option value="lifestyle">Lifestyle scene</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="surface">Surface style</label>
+              <select id="surface">
+                <option value="auto">Auto-select best surface</option>
+                <option value="stone">Stone</option>
+                <option value="marble">Marble</option>
+                <option value="matte">Matte neutral</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="background">Background style</label>
+              <select id="background">
+                <option value="soft">Soft neutral</option>
+                <option value="studio">Studio color backdrop</option>
+                <option value="kitchen">Natural kitchen blur</option>
+                <option value="editorial">Minimal editorial</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="propsLevel">Props level</label>
+              <select id="propsLevel">
+                <option value="minimal">Minimal</option>
+                <option value="ingredient">Ingredient-based props</option>
+                <option value="editorial">Styled editorial</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="lighting">Lighting style</label>
+              <select id="lighting">
+                <option value="natural">Soft side natural light</option>
+                <option value="studio">Soft studio side light</option>
+                <option value="bright">Bright editorial light</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <label for="drinkGarnish">Garnish preferences</label>
+              <input id="drinkGarnish" value="lemon wedge or ingredient-based garnish" />
+            </div>
+
+            <div class="full toggle-wrap">
+              <div class="toggle-row">
+                <div>
+                  <label style="margin-bottom:4px;">Strict reference mode</label>
+                  <div class="toggle-desc">Locks the prompt closely to the uploaded image styling and structure.</div>
+                </div>
+                <input type="checkbox" id="strictReference" checked style="width:18px;height:18px;accent-color:var(--accent);margin-top:4px;" />
+              </div>
+            </div>
+
+            <div class="full toggle-wrap">
+              <div class="toggle-row">
+                <div>
+                  <label style="margin-bottom:4px;">Include person / lifestyle use</label>
+                  <div class="toggle-desc">Add a person naturally interacting with the drink while keeping the drink as the hero.</div>
+                </div>
+                <input type="checkbox" id="includePerson" style="width:18px;height:18px;accent-color:var(--accent);margin-top:4px;" />
+              </div>
+            </div>
+
+            <div class="full hidden" id="lifestyleFields">
+              <div class="mini-grid">
+                <div>
+                  <label for="drinkLifestyleIntensity">Lifestyle intensity</label>
+                  <select id="drinkLifestyleIntensity">
+                    <option value="subtle">Subtle</option>
+                    <option value="medium">Medium</option>
+                    <option value="full">Full scene</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="drinkDemographic">Demographic / subject</label>
+                  <input id="drinkDemographic" placeholder="e.g. Black American woman, athlete, office professional" />
+                </div>
+              </div>
+
+              <div style="margin-top:14px;">
+                <label for="drinkAction">Action / motion</label>
+                <textarea id="drinkAction" placeholder="e.g. taking a sip, lifting the glass, walking with the drink"></textarea>
+                <div class="inline-actions" style="margin-top:10px;">
+                  <button type="button" class="secondary" id="generateActionBtn">Auto-generate action</button>
+                  <button type="button" class="secondary" id="generateSceneBtn">Auto-generate full lifestyle suggestion</button>
+                </div>
+                <div class="muted-note" style="margin-top:8px;">AI-style action suggestions are generated from your current drink type, angle, composition, and lifestyle selections.</div>
+              </div>
+            </div>
+
+            <div class="full">
+              <label for="specialInstructions">Special instructions</label>
+              <textarea id="specialInstructions">no text, no UI elements, no clutter, maintain premium healthy drink styling</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="stack">
+          <div class="card">
+            <h2>Generated Drink Prompt</h2>
+            <p class="desc">Live output built from your current selections.</p>
+            <div class="prompt-box" id="promptOutput"></div>
+            <div class="actions">
+              <button class="primary" id="copyPromptBtn">Copy prompt</button>
+              <button class="secondary" id="loadExampleBtn">Load example</button>
+              <button class="download" id="downloadDrinkBtn">Download prompt as .txt</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Prompt Logic</h2>
+            <div class="stack" style="gap:12px;">
+              <div class="info-box"><strong>Glassware behavior</strong><p>Choose whether to preserve the uploaded glassware exactly or generate new premium glassware suited to the drink.</p></div>
+              <div class="info-box"><strong>AI actions</strong><p>Action suggestions adapt to drink style, human presence, composition, and angle to create more natural lifestyle prompts.</p></div>
+              <div class="info-box"><strong>Presets</strong><p>Presets speed up production by auto-filling realistic starting points for styling, lifestyle, and prompt direction.</p></div>
+              <div class="info-box"><strong>Angle guidance</strong><p>45° for hero visuals, 0° for clean product shots, 90° for top-down clarity, macro for texture detail.</p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Meal generator
+    const CUISINE_RULES = {
+      african: { label: 'African', surfaces: ['rustic wood','oak table','dark stone','matte ceramic table'], props: { minimal: 'a folded neutral linen cloth and a light scatter of fresh herbs or peppers', balanced: 'a folded neutral linen cloth, a small condiment bowl, and a few raw ingredients such as peppers, leafy greens, or spices', editorial: 'a folded linen cloth, a small condiment bowl, a clay or ceramic side bowl, and subtle raw ingredients arranged naturally around the plate' }, tableware: 'minimal cutlery or no cutlery, depending on the dish' },
+      asian: { label: 'Asian', surfaces: ['ceramic tabletop','light stone','bamboo surface','dark slate'], props: { minimal: 'a folded linen cloth and a subtle garnish scatter', balanced: 'a folded linen cloth, a small sauce bowl, and subtle tableware such as chopsticks or a ceramic spoon', editorial: 'a folded linen cloth, a small sauce bowl, chopsticks or a ceramic spoon, and a few raw ingredients placed naturally around the bowl' }, tableware: 'chopsticks, ceramic spoon, or minimal tableware appropriate to the dish' },
+      western: { label: 'Western / European', surfaces: ['white marble','light grey stone','matte ceramic table','light quartz'], props: { minimal: 'a folded linen cloth and a subtle herb garnish', balanced: 'a folded linen cloth, a fork or spoon, and a small condiment or side bowl', editorial: 'a folded linen cloth, polished cutlery, a small sauce bowl, and subtle fresh ingredients placed around the plate' }, tableware: 'fork, knife, spoon, or refined minimal cutlery' },
+      drinks: { label: 'Drinks / Smoothies', surfaces: ['light quartz','matte ceramic tabletop','light stone','neutral studio surface'], props: { minimal: 'a clean folded linen cloth and one or two ingredient-based accents', balanced: 'a folded linen cloth, one or two ingredient-based accents, and a subtle garnish element', editorial: 'a folded linen cloth, fresh ingredient accents, and a minimal secondary vessel or garnish placed naturally in the scene' }, tableware: 'no cutlery; ingredient-based props only' },
+      middleEastern: { label: 'Middle Eastern / Western Asia', surfaces: ['light stone','rustic wood','matte ceramic table','brushed concrete'], props: { minimal: 'a folded neutral linen cloth and a subtle herb or spice scatter', balanced: 'a folded neutral linen cloth, a small sauce or yogurt bowl, and a few raw ingredients such as lemon, herbs, or spices', editorial: 'a folded linen cloth, a small condiment bowl, subtle spices, herbs, and minimal tableware arranged naturally around the plate' }, tableware: 'minimal cutlery or a small side bowl depending on the dish' }
+    };
+    const ANGLE_RULES = {
+      '45': { name: '45° Overhead', description: 'capturing depth, layering, and the full plate composition in premium restaurant menu style' },
+      '90': { name: '90° Overhead (Flat-Lay)', description: 'with the camera directly above the dish so the full composition, plating arrangement, and ingredient layout are clearly visible' },
+      '0': { name: '0° Eye-Level', description: 'creating an immersive, dimensional perspective that highlights height, layers, and front-facing texture' }
+    };
+    const PERSONA_PRESETS = {
+      none:{demographic:'',notes:'',actions:[]},
+      fitness:{demographic:'fit adult in activewear',notes:'clean, energetic, health-focused lifestyle context',actions:['holding the drink after a workout and about to take a sip','walking with the drink in hand in a bright wellness setting','lifting the drink naturally toward the mouth after exercise','resting one hand on a gym towel while holding the drink confidently']},
+      corporate:{demographic:'professional adult in smart casual office wear',notes:'modern, polished, workday lifestyle context',actions:['holding the drink beside a laptop during a work break','reaching for the drink naturally at a desk','taking a calm sip during a meeting break','placing the drink beside a notebook in a clean office environment']},
+      wellness:{demographic:'wellness-focused adult',notes:'calm, bright, mindful lifestyle context',actions:['holding the drink with both hands in a relaxed morning ritual','taking a gentle sip near a sunlit window','placing the drink beside a yoga mat after a wellness session','lifting the bowl or glass naturally in a calm home setting']},
+      family:{demographic:'adult in a warm family setting',notes:'friendly, natural, shared-meal lifestyle context',actions:['serving the meal naturally at a family table','holding the dish while preparing to set it down for sharing','reaching for the meal in a warm home dining setting','lifting a spoonful naturally during a shared family moment']},
+      casual_cafe:{demographic:'adult in casual café attire',notes:'relaxed, social, everyday lifestyle context',actions:['holding the drink casually across a café table','taking a natural sip in a bright café scene','resting one hand near the plate while leaning into the table naturally','serving the drink across a tabletop in a relaxed social setting']},
+      premium_editorial:{demographic:'stylish adult with polished editorial presence',notes:'luxury, refined, premium food-app lifestyle context',actions:['holding the meal or drink elegantly with refined hand placement','bringing the drink toward the lips in a polished editorial moment','serving the plate with graceful, natural movement','reaching into frame with clean, minimal, luxury styling']}
+    };
+    const ACTION_KNOWLEDGE = {
+      drink:{ subtle:['holding the drink and about to sip','lifting the glass naturally at chest level','resting one hand near the glass while turning toward it','lightly holding the drink in a natural relaxed pose'], medium:['taking a natural sip while keeping the drink fully visible','holding the drink while walking through a bright lifestyle setting','reaching for the drink across a clean tabletop','gently swirling or lifting the drink during a real-life moment'], full:['drinking the beverage naturally in a premium editorial lifestyle scene','walking with the drink in hand in a bright wellness-focused setting','holding and presenting the drink naturally in an authentic day-in-the-life moment','consuming the drink in a polished lifestyle environment with the product still dominant'] },
+      food:{ subtle:['reaching toward the plate naturally','holding the bowl or plate gently while serving','lifting a fork or spoon toward the food','resting one hand near the plate in a natural dining pose'], medium:['taking a natural bite while keeping the meal clearly visible','serving the dish at the table in a realistic lifestyle moment','cutting into the food naturally with subtle motion','lifting a spoonful or bite in a calm authentic dining scene'], full:['sharing the meal in a warm editorial lifestyle scene','serving and consuming the dish in a refined, realistic dining moment','enjoying the food naturally in a premium restaurant-style environment','interacting with the meal in a complete lifestyle scene while keeping the food hero-focused'] }
+    };
+    let surfaceSeed = 0;
+    const mealIds = ['mealName','region','cuisineStyle','mealAngle','propLevel','dishType','ingredients','protein','veg','garnish','specialNotes','preserveComposition','includeLifestyle','lifestyleIntensity','persona','demographic','action'];
+    const mealEl = Object.fromEntries(mealIds.map(id => [id, document.getElementById(id)]));
+    function selectedSurface(){ const cuisine = CUISINE_RULES[mealEl.cuisineStyle.value]; return cuisine.surfaces[surfaceSeed % cuisine.surfaces.length]; }
+    function getSubjectCategory(){ return mealEl.dishType.value === 'drink' ? 'drink' : 'food'; }
+    function applyPersona(){ const persona = PERSONA_PRESETS[mealEl.persona.value]; if(!persona) return; if(persona.demographic) mealEl.demographic.value = persona.demographic; if(persona.actions && persona.actions.length && !mealEl.action.value.trim()) mealEl.action.value = persona.actions[0]; if(persona.notes){ const notes = mealEl.specialNotes.value.trim(); if(!notes.includes(persona.notes)) mealEl.specialNotes.value = (notes ? notes + ' ' : '') + persona.notes; } buildMealPrompt(); }
+    function suggestAction(){ const category=getSubjectCategory(); const intensity=mealEl.lifestyleIntensity.value; const persona=PERSONA_PRESETS[mealEl.persona.value] || {actions:[]}; const base=ACTION_KNOWLEDGE[category][intensity] || []; const mealName=mealEl.mealName.value.trim().toLowerCase(); const angle=mealEl.mealAngle.value; let candidates=[...persona.actions,...base]; if(category==='drink'){ if(mealName.includes('smoothie') || mealName.includes('juice') || mealName.includes('shake')){ candidates.unshift('holding the drink and taking a fresh natural sip'); candidates.unshift('lifting the chilled drink naturally with one hand'); } if(angle==='0') candidates.unshift('bringing the drink toward the lips in a natural eye-level lifestyle moment'); } else { if(mealName.includes('soup') || mealName.includes('stew') || mealEl.dishType.value==='soup') candidates.unshift('lifting a spoonful naturally with subtle steam visible'); if(mealName.includes('rice')) candidates.unshift('serving a spoonful of the rice dish naturally at the table'); if(angle==='45') candidates.unshift('reaching naturally toward the plated meal from above'); }
+      const unique=[...new Set(candidates)].filter(Boolean); mealEl.action.value = unique[0] || (category==='drink' ? 'holding and about to sip' : 'reaching toward the meal naturally'); buildMealPrompt(); }
+    function getLifestyleBlock(angleOverride=null){ if(!mealEl.includeLifestyle.checked) return ''; const intensity=mealEl.lifestyleIntensity.value; const persona=PERSONA_PRESETS[mealEl.persona.value] || {}; const demographic=mealEl.demographic.value.trim() || persona.demographic || 'adult'; const action=mealEl.action.value.trim() || (getSubjectCategory()==='drink' ? 'holding and about to sip' : 'reaching toward the meal naturally'); const intensitySentence={ subtle:'Include subtle human presence only, such as one hand gently holding, serving, or reaching toward the meal or drink.', medium:'Include a natural lifestyle moment with partial human presence, such as hands, torso, or cropped body interaction, while keeping the food or drink dominant in frame.', full:'Include a fuller lifestyle composition with a person naturally holding, serving, or consuming the meal or drink in an authentic editorial setting, while still keeping the food or drink as the primary visual focus.' }[intensity];
+      let angleNote=''; if(angleOverride==='0') angleNote=' The human interaction should feel especially natural from an eye-level perspective.'; if(angleOverride==='45') angleNote=' The human presence should complement the overhead composition without blocking the meal or drink.'; if(angleOverride==='90') angleNote=' Keep the human presence minimal and composition-friendly for the top-down scene.'; let personaNote = persona.notes ? ` ${persona.notes}.` : ''; return `${intensitySentence} Show a ${demographic} ${action}. Keep the human presence authentic, natural, and secondary to the food or drink. Avoid distracting poses, exaggerated gestures, or anything that pulls focus away from the subject.${personaNote}${angleNote}`; }
+    function buildMealPromptForAngle(angleKey, includeLifestyleForThisPrompt=null){ const cuisine=CUISINE_RULES[mealEl.cuisineStyle.value]; const angle=ANGLE_RULES[angleKey]; const surface=selectedSurface(); const isDrink=mealEl.dishType.value === 'drink'; const preserve=mealEl.preserveComposition.checked; const lifestyleEnabled = includeLifestyleForThisPrompt !== null ? includeLifestyleForThisPrompt : mealEl.includeLifestyle.checked; const intro = preserve ? `Enhance this existing ${isDrink ? 'drink' : 'food'} image of ${mealEl.mealName.value}, a traditional ${isDrink ? 'beverage' : 'dish'} from ${mealEl.region.value}.` : isDrink ? `Ultra-realistic drink photography of ${mealEl.mealName.value}, a traditional beverage from ${mealEl.region.value}.` : `Ultra-realistic food photography of ${mealEl.mealName.value}, a traditional dish from ${mealEl.region.value}.`;
+      const proteinLine = mealEl.protein.value.trim() ? `Feature ${mealEl.protein.value.trim()} prominently.` : '';
+      const vegLine = mealEl.veg.value.trim() ? `Include ${mealEl.veg.value.trim()} in a natural, appetizing way.` : '';
+      const garnishLine = mealEl.garnish.value.trim() ? `Garnish with ${mealEl.garnish.value.trim()}.` : '';
+      const preserveBlock = preserve ? `Keep the exact same meal composition, ingredients, plating, vessel, and portion structure as shown in the uploaded image. Do not add, remove, replace, restyle, or invent any food or drink elements. Do not introduce extra garnishes, lemon wedges, herbs, sauces, toppings, side items, decorative ingredients, or accessories that are not already present in the original image. Only improve photographic quality, camera angle, lighting, texture clarity, realism, and overall visual presentation.` : '';
+      const garnishUsage = preserve ? `Maintain only the garnishes, toppings, and visible elements already present in the original image, with no new additions.` : garnishLine;
+      const stylingLine = preserve ? `Use minimal, non-intrusive scene styling so the original uploaded meal or drink remains the clear hero.` : `Props must remain subtle, premium, and secondary to the food or drink.`;
+      const lifestyleBlock = lifestyleEnabled ? getLifestyleBlock(angleKey) : '';
+      return `${intro}\n\n${preserveBlock}\n\nThe ${isDrink ? 'drink' : 'dish'} is beautifully plated or presented with vibrant ingredients, appetizing textures, and natural shine. The key ingredients include ${mealEl.ingredients.value.trim()}. ${proteinLine} ${vegLine}\n\nReframe or render the image from a ${angle.name}, ${angle.description}.\n\nPlaced on a ${surface}, chosen to naturally complement the ${isDrink ? 'beverage' : 'dish'}. Include ${cuisine.props[mealEl.propLevel.value]}. Use ${cuisine.tableware}. ${stylingLine}\n\n${lifestyleBlock}\n\nThe ${isDrink ? 'beverage' : 'dish'} appears fresh, mouthwatering, and authentic to ${mealEl.region.value} cuisine, with clearly defined ingredients, natural colors, realistic moisture, and glossy sauces or surface highlights. ${garnishUsage}\n\nUse soft natural window lighting from the side to create gentle highlights and soft shadows that enhance depth, texture, and realism.\n\nShot on Canon EOS R5 with a 50mm macro lens, f/2.8 aperture, professional editorial food photography, restaurant-quality presentation, ultra-detailed textures, shallow depth of field, crisp focus, and natural color grading.\n\nInclude subtle steam rising from warm food when appropriate. Maintain a clean, premium food-app visual system with consistent styling across dishes and drinks.\n\n${mealEl.specialNotes.value.trim()}\n\nUltra-realistic, cinematic lighting, extremely sharp, 8K premium food photography.`.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim(); }
+    function buildMealPrompt(){ document.getElementById('promptOut').value = buildMealPromptForAngle(mealEl.mealAngle.value); document.getElementById('surfaceOut').textContent = selectedSurface(); let sceneText = CUISINE_RULES[mealEl.cuisineStyle.value].label; if(mealEl.preserveComposition.checked) sceneText += ' · composition locked'; if(mealEl.includeLifestyle.checked) sceneText += ' · lifestyle enabled'; if(mealEl.persona.value !== 'none') sceneText += ' · ' + mealEl.persona.options[mealEl.persona.selectedIndex].text; document.getElementById('sceneOut').textContent = sceneText; document.getElementById('lifestyleControls').classList.toggle('hidden', !mealEl.includeLifestyle.checked); buildMultiAngleSet(); }
+    function buildMultiAngleSet(){ const heroLifestyle = mealEl.includeLifestyle.checked; const set = [`PROMPT 1 — 0° EYE-LEVEL\n${buildMealPromptForAngle('0')}`,`PROMPT 2 — 45° OVERHEAD\n${buildMealPromptForAngle('45')}`,`PROMPT 3 — 90° OVERHEAD\n${buildMealPromptForAngle('90')}`,`PROMPT 4 — LIFESTYLE HERO ANGLE\n${buildMealPromptForAngle('0', heroLifestyle)}`].join('\n\n----------------------------------------\n\n'); document.getElementById('multiOut').value = set; }
+    mealIds.forEach(id => { const node = mealEl[id]; node.addEventListener('input', buildMealPrompt); node.addEventListener('change', (e)=>{ if(e.target.id==='persona') applyPersona(); else buildMealPrompt(); }); });
+    document.getElementById('rotateBtn').addEventListener('click', ()=>{ surfaceSeed += 1; buildMealPrompt(); });
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{ const text=document.getElementById('promptOut').value; try{ await navigator.clipboard.writeText(text); const btn=document.getElementById('copyBtn'); const old=btn.textContent; btn.textContent='Copied'; setTimeout(()=>btn.textContent=old,1200);}catch(e){alert('Copy failed on this browser.');}});
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{ const single=document.getElementById('promptOut').value.trim(); const multi=document.getElementById('multiOut').value.trim(); const content=single + (multi ? '\n\n==============================\n\n' + multi : ''); const blob=new Blob([content], {type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='smartmeal-meal-prompts.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href); });
+    document.getElementById('multiBtn').addEventListener('click', buildMultiAngleSet);
+    document.getElementById('aiActionBtn').addEventListener('click', suggestAction);
+
+    // Drink generator
+    const angleMap = { '45':'45° hero angle', '0':'0° eye-level angle', '90':'90° top-down angle', macro:'macro close-up angle' };
+    const surfaceSuggestions = { auto:'clean light stone or matte neutral surface selected to best suit the drink color and style', stone:'clean light stone surface', marble:'clean pale marble surface', matte:'clean matte neutral surface' };
+    const backgroundSuggestions = { soft:'soft neutral background with elegant blur', studio:'clean studio color backdrop with smooth tonal falloff', kitchen:'natural kitchen-inspired background with soft depth blur', editorial:'minimal editorial background with refined negative space' };
+    const propsSuggestions = { minimal:'minimal props only, with no clutter', ingredient:'subtle ingredient-based props placed sparingly and naturally', editorial:'refined editorial props that enhance the scene without distracting from the drink' };
+    const lightingSuggestions = { natural:'soft natural side lighting with gentle highlights and realistic shadows', studio:'soft studio side lighting with clean separation and polished reflections', bright:'bright editorial lighting with smooth highlights, clear detail, and soft shadows' };
+    const presets = {
+      green_detox:{ drinkName:'Green Detox Smoothie', ingredients:'spinach, banana, pineapple, lemon juice, chia seeds, almond milk', description:'creamy sweetness, earthy freshness, zesty citrus tang, light nutty finish', angle:'45', glasswareMode:'keep', composition:'single', surface:'matte', background:'studio', propsLevel:'minimal', lighting:'bright', garnish:'a small lemon wedge and a light chia sprinkle', strictReference:true, includePerson:false, lifestyleIntensity:'subtle', demographic:'', action:'', specialInstructions:'no text, no UI elements, no clutter, premium polished finish' },
+      berry_protein:{ drinkName:'Berry Protein Smoothie', ingredients:'blueberries, strawberries, banana, Greek yogurt, almond milk, protein powder', description:'rich berry depth, creamy body, lightly sweet finish, premium smoothie texture', angle:'0', glasswareMode:'generate', composition:'single', surface:'stone', background:'editorial', propsLevel:'minimal', lighting:'studio', garnish:'fresh berries placed minimally', strictReference:false, includePerson:false, lifestyleIntensity:'subtle', demographic:'', action:'', specialInstructions:'keep the texture dense and realistic, no clutter' },
+      citrus_yogurt:{ drinkName:'Citrus Yogurt Smoothie', ingredients:'low fat vanilla yogurt, lemon juice, honey, lemon zest, ginger', description:'bright citrus tang, creamy yogurt body, gentle sweetness, clean breakfast appeal', angle:'0', glasswareMode:'keep', composition:'single', surface:'marble', background:'soft', propsLevel:'minimal', lighting:'natural', garnish:'a fresh lemon wedge and subtle zest', strictReference:true, includePerson:false, lifestyleIntensity:'subtle', demographic:'', action:'', specialInstructions:'clean premium breakfast styling' },
+      tropical_energy:{ drinkName:'Tropical Energy Smoothie', ingredients:'pineapple, mango, banana, coconut water, chia seeds, lime juice', description:'bright tropical sweetness, refreshing citrus edge, lively healthy energy', angle:'45', glasswareMode:'generate', composition:'multi', surface:'stone', background:'studio', propsLevel:'ingredient', lighting:'bright', garnish:'pineapple wedge and light chia accents', strictReference:false, includePerson:false, lifestyleIntensity:'medium', demographic:'', action:'', specialInstructions:'vibrant premium editorial styling' },
+      fitness_lifestyle:{ drinkName:'Post-Workout Green Smoothie', ingredients:'spinach, banana, pineapple, almond milk, chia seeds, protein powder', description:'clean athletic freshness, creamy texture, energizing fruit balance', angle:'0', glasswareMode:'generate', composition:'lifestyle', surface:'matte', background:'editorial', propsLevel:'minimal', lighting:'bright', garnish:'minimal ingredient-based garnish', strictReference:false, includePerson:true, lifestyleIntensity:'medium', demographic:'fit adult athlete', action:'lifting the smoothie after a workout with a relaxed natural smile', specialInstructions:'keep the drink as the hero even with the person included' },
+      wellness_portrait:{ drinkName:'Wellness Green Smoothie', ingredients:'spinach, pineapple, banana, lemon juice, almond milk', description:'fresh, calm, premium wellness energy with a creamy tropical body', angle:'0', glasswareMode:'keep', composition:'lifestyle', surface:'marble', background:'soft', propsLevel:'minimal', lighting:'natural', garnish:'minimal garnish', strictReference:true, includePerson:true, lifestyleIntensity:'subtle', demographic:'Black American woman', action:'holding the smoothie naturally near the face in a calm editorial portrait', specialInstructions:'elegant wellness portrait, no clutter' }
+    };
+    const drinkEls = {
+      drinkName:document.getElementById('drinkName'), drinkIngredients:document.getElementById('drinkIngredients'), description:document.getElementById('description'), drinkAngle:document.getElementById('drinkAngle'), glasswareMode:document.getElementById('glasswareMode'), composition:document.getElementById('composition'), surface:document.getElementById('surface'), background:document.getElementById('background'), propsLevel:document.getElementById('propsLevel'), lighting:document.getElementById('lighting'), drinkGarnish:document.getElementById('drinkGarnish'), specialInstructions:document.getElementById('specialInstructions'), strictReference:document.getElementById('strictReference'), includePerson:document.getElementById('includePerson'), lifestyleFields:document.getElementById('lifestyleFields'), drinkLifestyleIntensity:document.getElementById('drinkLifestyleIntensity'), drinkDemographic:document.getElementById('drinkDemographic'), drinkAction:document.getElementById('drinkAction'), promptOutput:document.getElementById('promptOutput')
+    };
+    function inferDrinkMood(){ const text = `${drinkEls.drinkName.value} ${drinkEls.drinkIngredients.value} ${drinkEls.description.value}`.toLowerCase(); if(text.includes('protein') || text.includes('workout') || text.includes('energy')) return 'active'; if(text.includes('lemon') || text.includes('citrus') || text.includes('ginger')) return 'bright'; if(text.includes('berry') || text.includes('blueberry') || text.includes('strawberry')) return 'rich'; if(text.includes('green') || text.includes('spinach') || text.includes('detox') || text.includes('wellness')) return 'fresh'; return 'balanced'; }
+    function getDrinkCompositionText(){ if(drinkEls.includePerson.checked){ const subject=drinkEls.drinkDemographic.value.trim() || 'a person'; const intensity=drinkEls.drinkLifestyleIntensity.value; const intensityText = intensity === 'subtle' ? 'a subtle lifestyle composition with the person naturally present' : intensity === 'medium' ? 'a medium-intensity lifestyle composition with balanced person and product presence' : 'a full lifestyle scene with the drink still remaining visually important'; return `${intensityText}, featuring ${subject}`; } if(drinkEls.composition.value==='single') return 'clean single-glass hero composition'; if(drinkEls.composition.value==='multi') return 'clean multi-glass composition showing the same drink in a refined arrangement'; return 'clean lifestyle composition'; }
+    function getGlasswareText(){ return drinkEls.glasswareMode.value === 'keep' ? 'Use the exact same glass or cup shape from the reference image without modification. Preserve its shape, proportions, transparency, reflections, and refraction.' : 'Generate premium modern glassware that suits the drink style while maintaining realistic proportions, transparency, reflections, and subtle refraction.'; }
+    function getDrinkGarnishText(){ const value = drinkEls.drinkGarnish.value.trim().toLowerCase(); if(!value || value==='auto') return 'Garnish minimally with ingredient-based elements placed naturally and slightly imperfectly.'; if(value==='none') return 'Do not add garnish.'; return `Garnish minimally with ${drinkEls.drinkGarnish.value.trim()}, placed naturally with a fresh, slightly dewy appearance.`; }
+    function generateSmartAction(){ const mood=inferDrinkMood(); const angle=drinkEls.drinkAngle.value; const intensity=drinkEls.drinkLifestyleIntensity.value; const subject=drinkEls.drinkDemographic.value.trim() || 'the subject'; const actionBank={ fresh:['holding the glass near the lips with a fresh relaxed expression','taking a light sip while enjoying the smoothie in a calm wellness moment','lifting the drink gently toward the face with a natural healthy-lifestyle feel','holding the smoothie by the side while turning slightly toward natural light'], active:['lifting the smoothie after a workout with a confident natural smile','taking a refreshing sip between active lifestyle moments','holding the drink in motion with subtle post-workout energy','walking lightly while carrying the smoothie in a clean athletic lifestyle scene'], bright:['taking a crisp refreshing sip with a bright natural expression','holding the glass up to the light to emphasize freshness and citrus clarity','bringing the smoothie toward the mouth in a lively breakfast moment','setting the drink down gently after a sip with relaxed natural movement'], rich:['holding the smoothie close with a polished premium editorial pose','taking a slow sip in a refined calm lifestyle scene','lifting the glass slightly while maintaining a composed natural expression','resting one hand near the glass in a clean premium portrait moment'], balanced:['holding the smoothie naturally and taking a relaxed sip','lifting the glass toward the mouth with a subtle natural motion','enjoying the drink in a clean everyday wellness scene','placing the smoothie down gently with realistic lifestyle motion'] };
+      let options = actionBank[mood] || actionBank.balanced; if(angle==='90') options=['reaching toward the smoothie from above in a natural top-down lifestyle moment','placing a hand beside the drink in a styled overhead scene','lightly touching the glass from above to create subtle human interaction']; if(angle==='macro') options=['bringing the glass close to the lips for a tight editorial detail shot','holding the glass delicately so the motion feels intimate and premium','subtle hand interaction around the rim to create realistic close-up lifestyle detail']; const choice=options[Math.floor(Math.random()*options.length)]; const intensityTag = intensity==='subtle' ? `Keep the motion understated and elegant for ${subject}.` : intensity==='medium' ? `Balance the person and the drink naturally for ${subject}.` : `Build a fuller lifestyle environment around ${subject} while keeping the drink clear and appealing.`; drinkEls.drinkAction.value = `${choice}. ${intensityTag}`; updateDrinkPrompt(); }
+    function generateFullScene(){ generateSmartAction(); if(!drinkEls.includePerson.checked) drinkEls.includePerson.checked = true; if(!drinkEls.drinkDemographic.value.trim()){ const mood=inferDrinkMood(); drinkEls.drinkDemographic.value = mood==='active' ? 'fit adult athlete' : mood==='fresh' ? 'wellness-focused adult' : mood==='bright' ? 'healthy breakfast lifestyle subject' : 'premium wellness subject'; } if(drinkEls.drinkLifestyleIntensity.value==='subtle') drinkEls.drinkLifestyleIntensity.value='medium'; if(drinkEls.composition.value==='single') drinkEls.composition.value='lifestyle'; updateDrinkPrompt(); }
+    function buildDrinkPrompt(){ const strictText = drinkEls.strictReference.checked ? 'strictly based on the provided reference image' : 'inspired by the provided reference image while preserving ingredient realism and premium styling'; const personLine = drinkEls.includePerson.checked ? ` Include ${drinkEls.drinkDemographic.value.trim() || 'a person'} naturally interacting with the drink. ${drinkEls.drinkAction.value.trim() || 'Keep the interaction natural, realistic, and visually supportive of the drink.'} Ensure the drink remains the visual focus.` : ''; return `Ultra-realistic food photography of ${drinkEls.drinkName.value.trim() || '[DRINK NAME]'}, a healthy smoothie beverage, ${strictText}, captured from a ${angleMap[drinkEls.drinkAngle.value] || '45° hero angle'}. The smoothie is made with ${drinkEls.drinkIngredients.value.trim() || '[FULL INGREDIENT LIST]'}, and must visually reflect the ingredients through accurate color, natural texture, realistic consistency, and authentic ingredient-driven appearance. Visually express ${drinkEls.description.value.trim() || 'balanced flavor and ingredient character'}.\n\n${getGlasswareText()} Maintain subtle realistic condensation where appropriate for a chilled beverage.\n\nThe smoothie should appear thick and creamy with visible micro-texture, tiny bubbles, slight surface variation, and true-to-ingredient natural color without artificial tones. ${getDrinkGarnishText()}\n\nPresent the drink in a ${getDrinkCompositionText()} on a ${surfaceSuggestions[drinkEls.surface.value] || surfaceSuggestions.auto}, with a ${backgroundSuggestions[drinkEls.background.value] || backgroundSuggestions.soft}. Use ${propsSuggestions[drinkEls.propsLevel.value] || propsSuggestions.minimal}. Apply ${lightingSuggestions[drinkEls.lighting.value] || lightingSuggestions.natural}.${personLine}\n\nShot on a Canon EOS R5, 50mm macro lens, ultra-detailed, editorial healthy drink styling, professional healthy drink photography, natural color grading, sharp ingredient focus, ultra-realistic textures, cinematic lighting, 8K realism. ${drinkEls.specialInstructions.value.trim() || ''}`; }
+    function updateDrinkPrompt(){ drinkEls.promptOutput.textContent = buildDrinkPrompt(); drinkEls.lifestyleFields.classList.toggle('hidden', !drinkEls.includePerson.checked); }
+    function applyPreset(name){ const p = presets[name]; if(!p) return; drinkEls.drinkName.value=p.drinkName; drinkEls.drinkIngredients.value=p.ingredients; drinkEls.description.value=p.description; drinkEls.drinkAngle.value=p.angle; drinkEls.glasswareMode.value=p.glasswareMode; drinkEls.composition.value=p.composition; drinkEls.surface.value=p.surface; drinkEls.background.value=p.background; drinkEls.propsLevel.value=p.propsLevel; drinkEls.lighting.value=p.lighting; drinkEls.drinkGarnish.value=p.garnish; drinkEls.strictReference.checked=p.strictReference; drinkEls.includePerson.checked=p.includePerson; drinkEls.drinkLifestyleIntensity.value=p.lifestyleIntensity; drinkEls.drinkDemographic.value=p.demographic; drinkEls.drinkAction.value=p.action; drinkEls.specialInstructions.value=p.specialInstructions; updateDrinkPrompt(); }
+    function loadExample(){ applyPreset('citrus_yogurt'); }
+    document.querySelectorAll('#drinkTab input, #drinkTab select, #drinkTab textarea').forEach(node => { node.addEventListener('input', updateDrinkPrompt); node.addEventListener('change', updateDrinkPrompt); });
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', ()=>applyPreset(btn.dataset.preset)));
+    document.getElementById('copyPromptBtn').addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(buildDrinkPrompt()); const btn=document.getElementById('copyPromptBtn'); const old=btn.textContent; btn.textContent='Copied'; setTimeout(()=>btn.textContent=old,1500);}catch(e){alert('Copy failed on this browser.');}});
+    document.getElementById('loadExampleBtn').addEventListener('click', loadExample);
+    document.getElementById('generateActionBtn').addEventListener('click', generateSmartAction);
+    document.getElementById('generateSceneBtn').addEventListener('click', generateFullScene);
+    document.getElementById('downloadDrinkBtn').addEventListener('click', ()=>{ const blob=new Blob([buildDrinkPrompt()], {type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='smartmeal-drink-prompt.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href); });
+
+    buildMealPrompt();
+    updateDrinkPrompt();
+  </script>
+</body>
+</html>

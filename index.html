@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartMeal Unified Studio</title>
+
+<style>
+body {
+  margin:0;
+  font-family:Inter, sans-serif;
+  background:#f4f6f8;
+}
+
+.header {
+  padding:20px;
+  background:#fff;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.tabs {
+  display:flex;
+  gap:10px;
+}
+
+.tab-btn {
+  padding:10px 16px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  background:#fff;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.tab-btn.active {
+  background:#111;
+  color:#fff;
+}
+
+.content {
+  height:calc(100vh - 80px);
+}
+
+iframe {
+  width:100%;
+  height:100%;
+  border:none;
+  display:none;
+}
+
+iframe.active {
+  display:block;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('studio')">Creative Studio</button>
+    <button class="tab-btn" onclick="switchTab('generatorV2')">Generator Pro</button>
+    <button class="tab-btn" onclick="switchTab('generatorV1')">Generator Classic</button>
+  </div>
+</div>
+
+<div class="content">
+  <iframe id="studio" class="active" src="creative-studio.html"></iframe>
+  <iframe id="generatorV2" src="generator-v2.html"></iframe>
+  <iframe id="generatorV1" src="generator-v1.html"></iframe>
+</div>
+
+<script>
+function switchTab(tabId){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('iframe').forEach(f=>f.classList.remove('active'));
+
+  event.target.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+</script>
+
+</body>
+</html>
